@@ -323,18 +323,23 @@ abre fechar comanda, abrir comanda, compareceu/faltou, sinal, WhatsApp e cancela
    - Os itens antigos do ROADMAP que ainda fazem sentido (perfil completo do barbeiro, limite de agendamentos
      por cliente) entram na auditoria.
 
-## 10. Ordem de trabalho (30/11, noite)
+## 10. Ordem de trabalho (reorganizada em 30/11, noite)
+
+Conta de teste do Asaas: ✅ criada pelo usuário em 30/11 (chave `chave-teste-razor` no `.env` local, conferida:
+funciona no sandbox e é recusada na produção). Comissão do clube e agendar melhor **subiram** (pedido do usuário).
 
 | # | Bloco |
 |---|---|
 | 1 | **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema + landing lendo a tabela |
-| 2 | **Design**: auditoria → console (visão geral, barbearias com ações em massa e níveis de desligamento, Planos) → atalhos do painel |
-| 3 | ✋ Conta de teste do Asaas (e-mail dele) |
+| 2 | **Comissão do clube** (pote por produtividade ou fixo por atendimento; coberto × extra na comanda; comissão por produto; taxa da maquininha opcional) + **agendar melhor** (site numa tela só com horários sugeridos; painel mais rápido) |
+| 3 | **Design**: auditoria → console (visão geral, barbearias com ações em massa e níveis de desligamento, Planos) → atalhos do painel |
 | 4 | Débitos: Vite 6+ → painel em partes → Testcontainers → `docs/SEGREDOS.md` → Playwright |
 | 5 | Base do Asaas (interface `PaymentGateway`) + assinatura do Razor + régua + "Meu plano" |
-| 6 | Conta Asaas da barbearia + clube + Central do clube |
+| 6 | Conta Asaas da barbearia + clube + Central do clube (+ tutoriais 1, 2, 3, 5, 6 de `docs/CONTEUDO-DIGITAL.md`) |
 | 7 | Área do cliente |
-| 8 | Importação + reativação + comissão do clube + agendar melhor |
+| 8 | Importação da planilha + reativação dos assinantes antigos (+ tutorial 7) |
+
+Conteúdo digital (vídeos de integração, material de venda, ajuda): levantamento em `docs/CONTEUDO-DIGITAL.md`.
 
 ## 11. Decisões pendentes ✋
 
@@ -343,7 +348,7 @@ abre fechar comanda, abrir comanda, compareceu/faltou, sinal, WhatsApp e cancela
 2. ~~Histórico do git com nomes reais~~ — reescrito em 30/11.
 3. **Assinatura de commits:** criar a chave e cadastrar no GitHub.
 4. ~~Preços finais~~ — **opção B** escolhida em 30/11 (editável depois no console).
-5. Contas de **sandbox do Asaas** (Razor + 2 barbearias de teste).
+5. ~~Contas de sandbox do Asaas~~: conta Razor criada em 30/11 (as 2 de barbearia de teste ficam para o passo 6).
 6. CNPJ (necessário para nota fiscal ao primeiro cliente e para o PIX Automático na conta do Razor).
 
 ## Fontes da pesquisa (30/11)
