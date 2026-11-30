@@ -22,6 +22,18 @@ concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a
 - Débitos que **já estavam resolvidos**: login em cookie httpOnly (não localStorage), limite de requisições
   na API geral, `AgendaService` com 150 linhas. Páginas legais: só falta `[CNPJ]`.
 
+**Fim do dia 30/11:**
+- **Histórico do git reescrito** (ordem do usuário): nomes reais trocados por genéricos em todos os commits e
+  mensagens, scripts da demo do prospect apagados do histórico, push forçado em `master`, `parte-3b`,
+  `parte-6-visual` e `parte-6b-pente-fino`. Backup do histórico antigo em
+  `backups/historico-antes-reescrita-20261130.bundle` (fora do git). Os scripts locais da demo agora ficam em
+  `documentos/` (fora do git). **Clones antigos do repositório não podem dar push** (histórico diferente).
+  Commits antigos ainda podem ser abertos no GitHub pelo hash e pelos PRs #11–#15 (julho) até o GitHub limpar;
+  para apagar de vez, pedir ao suporte do GitHub ("remove cached views / sensitive data").
+- **Preços:** opções A/B/C em `docs/PLANO-PRODUTO-E-COBRANCA.md` §4.1 (recomendada B: Gestão R$ 119,90, Gestão + IA
+  R$ 229,90 por unidade). **Preço por barbearia** desenhado em §4.2: tabela do site editável no console + preço
+  combinado por barbearia (valor ou desconto, validade, cortesia, cota de IA, taxas incluídas) + link de oferta.
+
 **Respostas do usuário à lista de pendências (30/11):**
 - Chave da OpenAI: pode ficar a mesma do ambiente local.
 - 2FA do console e rota do `inovalayer` no túnel: **já feitos** por ele.
@@ -35,8 +47,8 @@ concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a
 
 **Próximo (aguardando resposta):**
 1. ✋ Landing grátis no GitHub Pages ou Cloudflare Pages (ele troca o apontamento de `razor.` na Cloudflare)?
-2. ✋ Histórico do git com nomes reais: reescrever (`git filter-repo` + push forçado) ou repositório privado?
-3. ✋ Preços finais dos planos. ✋ Contas no sandbox do Asaas (Razor + 2 barbearias de teste).
+2. ~~Histórico do git~~ — reescrito em 30/11.
+3. ✋ Escolher A, B ou C dos preços (§4.1). ✋ Contas no sandbox do Asaas (Razor + 2 barbearias de teste).
 4. Débitos sem dependência, na ordem proposta: Vite 6+ → painel em partes (lazy) → Testcontainers no Docker 29
    → `docs/SEGREDOS.md` → Playwright E2E. ✋ Assinatura de commits (chave dele no GitHub).
 5. Depois: base do Asaas → assinatura do Razor (situação TESTE/ATIVA/ATRASADA/SÓ LEITURA/SUSPENSA, "Meu plano",

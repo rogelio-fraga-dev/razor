@@ -23,7 +23,7 @@ como os concorrentes fazem.
 | 8 | Commits sem assinatura | ❌ | ✋ Criar uma chave (SSH ou GPG), cadastrar no GitHub e ligar `commit.gpgsign`. |
 | 9 | `AgendaService` com mais de 800 linhas | ✅ **já resolvido** (150 linhas) | O maior agora é `CustomerConversationService` (1.128 linhas): dividir quando mexermos no bot. |
 | 10 | Worktrees antigos (5,2 GB) | ✅ **feito em 30/11** | 28 removidos (todos já no master). Ficaram 2 com arquivos fora do git (`parte-6-visual` e um com `marketing/`). |
-| 11 | Nomes reais no histórico do git (repositório público) | ⚠️ | ✋ Reescrever o histórico (`git filter-repo`) e forçar o push, **ou** deixar o repositório privado. Ver seção 7. |
+| 11 | Nomes reais no histórico do git (repositório público) | ✅ **feito em 30/11** | Histórico reescrito com `git filter-repo` e enviado com push forçado (ver `docs/CONTEXTO.md`). |
 | 12 | `[ENTRE COLCHETES]` nas páginas legais | ✅ quase | Só falta `[CNPJ]` (termos, privacidade, cancelamento) — preencher quando houver CNPJ. |
 
 ---
@@ -112,6 +112,61 @@ cartão, encerra no fim do ciclo e cria outra assinatura; acompanha a taxa de at
 
 Barbeiros ilimitados em todos. Anual com desconto (o mercado usa 15–30%).
 
+### 4.1 Opções de preço (preço normal do Razor, não é preço de piloto) ✋ escolher
+
+Referência do mercado (30/11): sistemas só de gestão ficam entre **R$ 80 e R$ 190/mês** (AppBarber, Trinks, Avec,
+Belasis), quase sempre cobrando mais conforme o número de profissionais; com IA no WhatsApp, o BestBarbers parte
+de **R$ 299/mês** e ainda cobra a IA à parte. Custo do Razor por unidade: IA ≈ US$ 4/mês numa barbearia normal;
+o resto é servidor e suporte.
+
+| | A — entrada agressiva | **B — equilibrada (recomendada)** | C — premium |
+|---|---|---|---|
+| **Gestão** (por unidade/mês) | R$ 89,90 | **R$ 119,90** | R$ 149,90 |
+| **Gestão + IA** (por unidade/mês) | R$ 189,90 | **R$ 229,90** | R$ 279,90 |
+| Conversas da IA inclusas/mês | 1.000 | **2.000** | 3.000 |
+| Pacote extra de IA | +1.000 por R$ 39,90 | **+1.000 por R$ 39,90** | +1.000 por R$ 29,90 |
+| Anual | −20% | **2 meses grátis (pague 10, use 12)** | −15% |
+| **Rede** (2ª unidade em diante) | −15% | **−20%** | −25% |
+| Teste grátis | 14 dias | **14 dias** | 7 dias |
+| Implantação / migração assistida | grátis | **grátis no anual; R$ 197 no mensal** | R$ 397 |
+
+Por que a B: a Gestão fica no meio do mercado, mas com **barbeiros ilimitados** (uma barbearia de 6 barbeiros
+paga R$ 164,50 no AppBarber e R$ 119,90 no Razor); a Gestão + IA fica abaixo do BestBarbers sem IA. O acordo do
+primeiro cliente (R$ 250 tudo incluso) entra como **preço combinado** (4.2), sem mexer na tabela.
+
+### 4.2 Preço por barbearia (tabela do site × preço combinado)
+
+**Regra:** quem assina pelo site paga o **preço da tabela**. O dono do Razor pode dar, pelo console, um
+**preço combinado** para uma barbearia específica (um acordo feito fora do site), e o sistema cobra esse valor.
+
+**No console:**
+- **Planos → Tabela:** preço mensal e anual de cada plano, cota de IA, preço do pacote extra, % da Rede, dias de
+  teste. A landing e o cadastro leem daqui; mudar aqui muda o site. Reajuste da tabela **não mexe** em quem tem
+  preço combinado travado.
+- **Barbearias → [uma] → Preço:**
+  - preço efetivo hoje e de onde vem (tabela ou combinado);
+  - **combinar preço:** valor fixo por mês **ou** desconto (% ou R$) sobre a tabela; plano e ciclo;
+  - **validade:** para sempre (preço de fundador travado), até uma data, ou por N meses; depois volta para a tabela
+    (o dono da barbearia é avisado 15 dias antes);
+  - meses grátis / cortesia (preço zero com data de fim);
+  - cota de IA própria (ex.: ilimitada para um parceiro);
+  - **"taxas do clube incluídas"**: o Razor abate da mensalidade as taxas do Asaas que a barbearia pagou no mês
+    (o caso do primeiro cliente);
+  - motivo e anotação interna; tudo registrado na Trilha (quem mudou, de quanto para quanto, quando).
+- **Link de oferta:** o console gera um link de cadastro com o preço combinado já embutido (assinado, com
+  validade e uso único). A barbearia se cadastra pelo link e já entra com o acordo, sem ajuste manual depois.
+
+**Na cobrança:** o valor da próxima mensalidade é sempre o **preço efetivo** (combinado válido, senão tabela).
+Ao mudar o preço, o Razor atualiza a assinatura no Asaas a partir da **próxima** cobrança (nunca a do mês
+corrente) e avisa o dono da barbearia.
+
+**Na tela "Meu plano" da barbearia:** aparece só o valor dela e até quando vale ("Preço de fundador: R$ 99,90
+para sempre"); a tabela não é mostrada a quem tem acordo.
+
+**No banco** (ideia): `plan_catalog` (tabela de preços, versionada), `shop_price_agreement` (barbearia, plano,
+ciclo, tipo valor/desconto, valor, início, fim, cota de IA, taxas incluídas, motivo, criado por) e
+`price_offer_links` (link assinado, validade, usado em). O preço efetivo é calculado num lugar só.
+
 **O que o sistema precisa saber de cada barbearia** (substitui o `signup_plan` solto de hoje):
 - `plano` (GESTAO / GESTAO_IA / PILOTO / CORTESIA) e `ciclo` (mensal / anual);
 - `situacao_da_assinatura`: **TESTE → ATIVA → ATRASADA → SÓ LEITURA → SUSPENSA → CANCELADA**;
@@ -194,9 +249,10 @@ São duas cobranças diferentes, no mesmo gateway (Asaas), em contas diferentes:
 
 1. **Landing no ar sem servidor:** publicar a pasta `site/` (estática) de graça no GitHub Pages ou no
    Cloudflare Pages e apontar `razor.<domínio>` para lá; ou religar só o servidor (custa o mesmo que ligado).
-2. **Histórico do git com nomes reais:** reescrever e forçar o push, ou tornar o repositório privado.
+2. ~~Histórico do git com nomes reais~~ — reescrito em 30/11.
 3. **Assinatura de commits:** criar a chave e cadastrar no GitHub.
-4. **Preços finais** dos planos e do anual.
+4. **Preços finais**: escolher entre as opções A, B e C (seção 4.1). Como a tabela fica editável no console, a
+   escolha não trava a construção.
 5. Contas de **sandbox do Asaas** (Razor + 2 barbearias de teste).
 6. CNPJ (necessário para nota fiscal ao primeiro cliente e para o PIX Automático na conta do Razor).
 
