@@ -960,3 +960,30 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 /* Planos (V59): Rede e o pacote extra de IA */
 .rede-val { font-family: var(--font-display); font-size: 44px; font-weight: 700; letter-spacing: -0.035em; }
 .plan li small, .p-extra { color: var(--steel); font-size: 12.5px; }
+
+/* ============================================================ NOTEBOOK (altura curta)
+   Em 1366x768, 1280x720 e com o zoom de 125% do Windows a primeira dobra é baixa: o telefone de
+   640px e o título grande passavam do pé da tela. O telefone encolhe com zoom (que encolhe também o
+   espaço que ele ocupa; scale só encolhe o desenho) e o título passa a seguir a altura da tela. */
+@media (min-width: 961px) and (max-height: 860px) {
+  .hero { padding-top: 96px; }
+  .hero-copy { gap: 20px; }
+  .hero h1 { font-size: clamp(42px, min(6.6vw, 10vh), 84px); }
+  .stage { min-height: 0; }
+  .stage-in { zoom: 0.84; }
+  .hero-grid { padding-bottom: 32px; }
+}
+@media (min-width: 961px) and (max-height: 740px) {
+  .hero { padding-top: 88px; }
+  .stage-in { zoom: 0.73; }
+  .sub { font-size: 16px; }
+}
+@media (min-width: 961px) and (max-height: 640px) {
+  .hero { padding-top: 84px; }
+  .hero-grid { align-items: start; padding-top: 8px; padding-bottom: 20px; }
+  .hero-copy { gap: 14px; }
+  .stage-in { zoom: 0.64; }
+  .hero h1 { font-size: clamp(40px, 9.5vh, 60px); }
+  .sub { font-size: 15px; line-height: 1.5; }
+  .hero-points { display: none; }
+}

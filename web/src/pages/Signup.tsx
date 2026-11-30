@@ -18,7 +18,7 @@ const PLANOS: Record<string, { nome: string; resumo: string }> = {
   solo: { nome: "Solo", resumo: "1 barbeiro" },
   equipe: { nome: "Equipe", resumo: "até 5 barbeiros" },
   pro: { nome: "Pro", resumo: "até 10 barbeiros" },
-  piloto: { nome: "Piloto", resumo: "grátis por 14 dias" },
+  piloto: { nome: "Piloto", resumo: "grátis durante o piloto" },
 };
 
 /** Endereço da landing (build). Vazio = sem links para os termos (não há site para apontar). */
@@ -126,7 +126,7 @@ export function Signup() {
             <li><span className="su-n mono">03</span><div><b>Conecte o WhatsApp da barbearia</b><span>um número só da barbearia, pelo QR code</span></div></li>
             <li><span className="su-n mono">04</span><div><b>Mande um “oi” e veja a IA atender</b><span>a agenda começa a encher</span></div></li>
           </ul>
-          <p className="su-trust mono">14 DIAS GRÁTIS · SEM CARTÃO · SEM FIDELIDADE</p>
+          <p className="su-trust mono">BARBEIROS ILIMITADOS · SEM CARTÃO · SEM FIDELIDADE</p>
         </aside>
 
         <div className="auth-card su-card">
@@ -147,7 +147,7 @@ export function Signup() {
             </div>
           ) : (
             <>
-              <span className="auth-tagline">{offer ? "Oferta especial" : invite ? "Convite do piloto" : "Teste grátis de 14 dias"}</span>
+              <span className="auth-tagline">{offer ? "Oferta especial" : invite ? "Convite do piloto" : "Criar conta"}</span>
               <h2 className="su-title">Criar minha barbearia</h2>
               <p className="muted su-sub">Sem cartão. Você configura tudo em seguida, passo a passo.</p>
 

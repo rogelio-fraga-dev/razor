@@ -88,7 +88,9 @@
 
 /* Ao vivo: trilha alta + palco preso. */
 .day.live .day-track { height: 420vh; }
-.day.live .day-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; }
+/* O palco gruda ABAIXO do menu fixo (68px): grudado em top 0, o topo da cena ficava escondido atrás
+   do menu em notebook (1280x720, 1366x768 com zoom). */
+.day.live .day-pin { position: sticky; top: 68px; height: calc(100vh - 68px); height: calc(100svh - 68px); display: grid; align-items: center; }
 .day.live .day-step { opacity: 0.75; }
 .day.live .day-step.on { opacity: 1; background: rgba(255, 255, 255, 0.03); border-color: var(--border); }
 :root[data-theme="light"] .day.live .day-step.on { background: rgba(18, 20, 26, 0.03); }
@@ -133,6 +135,23 @@
   .dd-cols { gap: 6px; }
   .dd-ap { font-size: 11px; padding: 8px 6px; }
   .dd-bars { height: 90px; }
+}
+
+/* Notebooks (altura curta): a cena inteira precisa caber entre o menu e o pé da tela. */
+@media (min-width: 901px) and (max-height: 860px) {
+  .day.live .dd-screens { height: 340px; }
+  .day-step { padding-top: 10px; padding-bottom: 10px; }
+  .day-step h3 { font-size: clamp(17px, 1.6vw, 20px); margin: 4px 0; }
+  .day-step p { font-size: 14px; }
+  .dd-bars { height: 96px; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .day.live .dd-screens { height: 300px; }
+  .day.live .day-steps { gap: 6px; }
+  /* Só o capítulo da vez mostra a explicação; os outros ficam com hora + título. */
+  .day.live .day-step:not(.on) p { display: none; }
+  .dd-screen { padding: 14px; gap: 10px; }
+  .dd-bars { height: 80px; }
 }
 
 /* ============================================================ DETALHES (guia da Vercel) */

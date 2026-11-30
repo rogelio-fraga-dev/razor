@@ -286,11 +286,15 @@ function setPeriod(annual) {
     if (!val) return;
     val.textContent = "R$ " + val.dataset[annual ? "a" : "m"];
     if (note) {
-      note.textContent = annual ? `R$ ${val.dataset.total} por ano · pague 10 meses, leve 12` : "";
-      note.hidden = !annual;
+      // No mensal o cartão já mostra quanto sai no anual — o anual não fica escondido atrás do botão.
+      note.textContent = annual
+        ? `R$ ${val.dataset.total} por ano · pague 10 meses, leve 12`
+        : `ou R$ ${val.dataset.a}/mês no plano anual (R$ ${val.dataset.total}/ano)`;
+      note.hidden = false;
     }
   });
 }
+if (tgM) setPeriod(false);
 let annualOn = false;
 tgM?.addEventListener("click", () => { annualOn = false; setPeriod(false); });
 tgA?.addEventListener("click", () => { annualOn = true; setPeriod(true); });
@@ -351,7 +355,10 @@ if (heroTitle && !reduced) {
 // A trilha tem 420vh; o progresso dentro dela escolhe um dos quatro capítulos.
 const day = $("#um-dia");
 const dayTrack = $("#day-track");
-if (day && dayTrack && !reduced) {
+// Tela muito baixa (ex.: notebook com zoom alto, celular deitado): nem compacta a cena cabe presa,
+// então fica a versão estática, uma tela embaixo da outra.
+const dayFits = innerHeight >= 540;
+if (day && dayTrack && !reduced && dayFits) {
   day.classList.add("live");
   const steps = $$(".day-step", day);
   const screens = $$(".dd-screen", day);
