@@ -21,6 +21,8 @@ export interface SignupInput {
   website: string;
   /** Código do link de convite (piloto). */
   invite?: string | null;
+  /** Token do link de oferta (V59): entra com o preço combinado. */
+  offer?: string | null;
 }
 
 /** Passos do assistente guiado — contrato com OnboardingProgressService.STEPS. */

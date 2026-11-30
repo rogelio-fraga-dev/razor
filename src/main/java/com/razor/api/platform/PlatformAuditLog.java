@@ -30,7 +30,7 @@ public class PlatformAuditLog {
         try {
             jdbc.update("insert into platform_access_log (id, platform_user_id, action, barbershop_id, target, ip, created_at) "
                             + "values (?, ?, ?, ?, ?, ?, ?)",
-                    UUID.randomUUID(), userId, action, barbershopId, target, ip,
+                    UUID.randomUUID(), userId, action, barbershopId, fit(target), ip,
                     Timestamp.valueOf(LocalDateTime.now(AppointmentDates.ZONE)));
         } catch (Exception e) {
             log.error("[PLATAFORMA] Nao gravei a trilha {} de {}: {}", action, userId, e.getMessage());
@@ -48,5 +48,11 @@ public class PlatformAuditLog {
                         rs.getObject(4, UUID.class), rs.getString(5), rs.getString(6), rs.getString(7),
                         rs.getTimestamp(8).toLocalDateTime()),
                 limit);
+    }
+
+    /** O texto passa do tamanho da coluna (V60: 500)? Corta, para não perder o registro inteiro. */
+    static String fit(String target) {
+        if (target == null || target.length() <= 500) return target;
+        return target.substring(0, 499) + "…";
     }
 }

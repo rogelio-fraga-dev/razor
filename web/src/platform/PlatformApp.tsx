@@ -8,12 +8,14 @@ import { OverviewTab, HealthTab, AiTab, AuditTab } from "./PlatformPages";
 import { ConversationsTab, MetricsTab, RevenueTab } from "./PlatformData";
 import { SecurityTab } from "./SecurityTab";
 import { ShopsAdminTab, FeedbackTab, ReportTab } from "./PlatformAdmin";
+import { PricingTab } from "./PlatformPricing";
 import { CodeInput, MfaSetup, RecoveryCodes } from "./MfaSetup";
 import "./platform.css";
 
 const TABS = [
   { id: "overview", label: "Visão geral" },
   { id: "shops", label: "Barbearias" },
+  { id: "pricing", label: "Planos" },
   { id: "feedback", label: "Feedback" },
   { id: "report", label: "Relatório" },
   { id: "health", label: "Saúde" },
@@ -104,6 +106,7 @@ export default function PlatformApp() {
       <main className="plat-main">
         {tab === "overview" && <OverviewTab />}
         {tab === "shops" && <ShopsAdminTab />}
+        {tab === "pricing" && <PricingTab />}
         {tab === "feedback" && <FeedbackTab />}
         {tab === "report" && <ReportTab />}
         {tab === "health" && <HealthTab />}

@@ -68,3 +68,23 @@ tr.clickable { cursor: pointer; }
 .shop-admin-kpis b { color: var(--text); }
 .shop-admin-actions { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .report-preview { white-space: pre-wrap; font-family: var(--font-mono); font-size: 12.5px; padding: 16px; max-height: 60vh; overflow: auto; }
+
+/* ------------------------------------------------------------ planos e preços (V59) */
+.plat label.field > span { font-size: 12.5px; font-weight: 550; color: var(--text-muted); }
+.table-wrap { overflow-x: auto; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.pricing-card { border-top: 3px solid var(--accent, #3b6cff); }
+.pricing-card-internal { border-top-color: var(--border); opacity: .92; }
+.pricing-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.deal-form { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface-2, rgba(127,127,127,.04)); }
+.deal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.deal-preview { font-size: 14px; padding: 8px 12px; border-radius: 8px; background: rgba(59,108,255,.08); border: 1px solid rgba(59,108,255,.25); }
+.offer-created { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.3); font-size: 14px; }
+.offer-created code { word-break: break-all; font-size: 12.5px; flex: 1 1 320px; }
+.shop-price { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.shop-price-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.shop-price-value { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.shop-price-value small { font-size: 14px; font-weight: 500; color: var(--text-muted); margin-left: 2px; }
+.price-history { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.price-history li { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }

@@ -330,7 +330,7 @@ funciona no sandbox e é recusada na produção). Comissão do clube e agendar m
 
 | # | Bloco |
 |---|---|
-| 1 | **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema + landing lendo a tabela |
+| 1 | ✅ **30/11** — **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema (V59/V60). A landing ainda não mostra preços (seção escondida até o lançamento; o endpoint público `/api/public/pricing` já existe) |
 | 2 | **Comissão do clube** (pote por produtividade ou fixo por atendimento; coberto × extra na comanda; comissão por produto; taxa da maquininha opcional) + **agendar melhor** (site numa tela só com horários sugeridos; painel mais rápido) |
 | 3 | **Design**: auditoria → console (visão geral, barbearias com ações em massa e níveis de desligamento, Planos) → atalhos do painel |
 | 4 | Débitos: Vite 6+ → painel em partes → Testcontainers → `docs/SEGREDOS.md` → Playwright |

@@ -6,10 +6,11 @@ import { useApi } from "../lib/useApi";
 import { SkeletonRows } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import { papi, dt } from "./api";
+import { ShopPricePanel } from "./PlatformPricing";
 
 type ShopAdmin = {
   id: string; name: string; slug: string; city: string | null; status: string; plan: string | null;
-  trial_ends_at: string | null; created_at: string; note: string | null; whatsapp_instance: string | null;
+  billing_cycle?: string; trial_ends_at: string | null; created_at: string; note: string | null; whatsapp_instance: string | null;
   owner_name: string | null; owner_email: string | null; customers: number; appts_7d: number; bot_appts_7d: number;
   comandas_7d: number; active_days_7d: number; last_message_at: string | null; feedbacks: number;
 };
@@ -19,6 +20,7 @@ type FeedbackRow = {
 };
 
 const STATUS: Record<string, string> = { TRIAL: "teste", ACTIVE: "ativa", SUSPENDED: "suspensa" };
+const PLAN_LABEL: Record<string, string> = { GESTAO: "Gestão", GESTAO_IA: "Gestão + IA", PILOTO: "Piloto", CORTESIA: "Cortesia" };
 const STAGE: Record<string, string> = { D3: "3º dia", D7: "7º dia", FIM: "fim do teste" };
 
 function Loading({ loading, error }: { loading: boolean; error: string | null }) {
@@ -56,7 +58,7 @@ export function ShopsAdminTab() {
                   </div>
                   <div className="shop-admin-badges">
                     <span className={`badge ${s.status === "SUSPENDED" ? "badge-amber" : s.status === "TRIAL" ? "badge-blue" : "badge-green"}`}>{STATUS[s.status] ?? s.status}</span>
-                    <span className="badge badge-muted">{s.plan ?? "sem plano"}</span>
+                    <span className="badge badge-muted">{PLAN_LABEL[s.plan ?? ""] ?? s.plan ?? "sem plano"}{s.billing_cycle === "YEARLY" ? " · anual" : ""}</span>
                   </div>
                 </button>
                 <div className="shop-admin-kpis">
@@ -69,6 +71,7 @@ export function ShopsAdminTab() {
                 </div>
                 {open === s.id && (
                   <div className="shop-admin-actions">
+                    <ShopPricePanel shopId={s.id} shopName={s.name} onChanged={reload} />
                     <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                       <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("Teste estendido em 7 dias.", () => papi.post(`/shops/${s.id}/extend-trial`, { days: 7 }))}>+7 dias de teste</button>
                       <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("Teste estendido em 14 dias.", () => papi.post(`/shops/${s.id}/extend-trial`, { days: 14 }))}>+14 dias</button>
@@ -81,14 +84,6 @@ export function ShopsAdminTab() {
                       ) : (
                         <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => run("Barbearia reativada.", () => papi.post(`/shops/${s.id}/status`, { value: "TRIAL" }))}>Reativar</button>
                       )}
-                      <select className="input" style={{ width: "auto", minHeight: 32 }} value={s.plan ?? ""} disabled={busy}
-                        onChange={(e) => run("Plano alterado.", () => papi.post(`/shops/${s.id}/plan`, { value: e.target.value }))}>
-                        <option value="">sem plano (tudo liberado)</option>
-                        <option value="PILOTO">Piloto</option>
-                        <option value="SOLO">Solo</option>
-                        <option value="EQUIPE">Equipe</option>
-                        <option value="PRO">Pro</option>
-                      </select>
                       <button className="btn btn-ghost btn-sm" disabled={busy} onClick={async () => {
                         if (!window.confirm(`Gerar uma senha nova para o dono de ${s.name}? As sessões abertas caem.`)) return;
                         try {

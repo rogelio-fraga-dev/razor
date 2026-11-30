@@ -150,6 +150,9 @@ public class SecurityConfig {
                         // IP por hora (RateLimitFilter), honeypot e e-mail unico.
                         .requestMatchers(HttpMethod.POST, "/api/signup").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/signup/status").permitAll()
+                        // Planos e preços (V59): a tabela pública e a prévia do link de oferta. Só
+                        // leitura; o que sai é limitado aos planos públicos e ao preço da oferta.
+                        .requestMatchers(HttpMethod.GET, "/api/public/pricing", "/api/signup/offer/*").permitAll()
                         // Console da plataforma (V51): login em dois passos e logout abertos; todo o
                         // resto so com a sessao do console (PlatformSecurity.Filter). Um login de
                         // barbearia nunca tem este papel.

@@ -1,5 +1,6 @@
 package com.razor.api.controller;
 
+import com.razor.api.billing.RazorPricingService;
 import com.razor.api.config.RazorProperties;
 import com.razor.api.dto.SignupRequest;
 import com.razor.api.model.Barbershop;
@@ -46,6 +47,7 @@ public class SignupController {
     private final SessionCookies sessionCookies;
     private final CsrfTokenRepository csrfTokenRepository;
     private final RazorProperties properties;
+    private final RazorPricingService pricing;
 
     /** Mesmo formato do login (o painel monta a sessao igual) + o que o assistente precisa. */
     public record SignupResponse(UUID barbershopId, String role, String name, String email,
@@ -58,12 +60,38 @@ public class SignupController {
         if (!properties.getSignup().isEnabled()) {
             return ResponseEntity.notFound().build();
         }
-        if (properties.getSignup().inviteOnly() && !sameCode(properties.getSignup().getInviteCode(), request.invite())) {
+        // Link de oferta (V59): reservado antes do cadastro (dois cadastros com o mesmo link, só um
+        // leva) e vale como convite. Se o cadastro falhar, o link volta a valer.
+        RazorPricingService.Offer offer = null;
+        if (request.offer() != null && !request.offer().isBlank()) {
+            offer = pricing.reserveOffer(request.offer()).orElse(null);
+            if (offer == null) {
+                return ResponseEntity.status(HttpStatus.GONE).body(Map.of("error",
+                        "Este link de oferta não vale mais (já foi usado, cancelado ou venceu). Fale com a gente."));
+            }
+            request = request.withPlan(offer.planCode());
+        } else if (properties.getSignup().inviteOnly() && !sameCode(properties.getSignup().getInviteCode(), request.invite())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error",
                     "No piloto o cadastro é por convite. Use o link que você recebeu ou fale com a gente no Instagram."));
         }
         try {
-            Provisioned p = signupService.signup(request);
+            Provisioned p;
+            try {
+                p = signupService.signup(request);
+            } catch (RuntimeException e) {
+                if (offer != null) pricing.releaseOffer(offer.id());
+                throw e;
+            }
+            if (offer != null) {
+                try {
+                    pricing.bindOffer(offer, p.shop().getId());
+                } catch (RuntimeException e) {
+                    // A conta já existe: não derruba o cadastro. O console mostra o link como usado e o
+                    // preço pode ser combinado à mão na barbearia.
+                    org.slf4j.LoggerFactory.getLogger(SignupController.class)
+                            .error("[OFERTA] Cadastro feito, mas o preço da oferta {} não foi gravado: {}", offer.id(), e.getMessage());
+                }
+            }
             TenantUser owner = p.owner();
             Barbershop shop = p.shop();
             // Token CSRF novo junto com a sessao, como no login: um XSRF-TOKEN plantado antes da

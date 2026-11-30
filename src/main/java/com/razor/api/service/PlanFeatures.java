@@ -12,11 +12,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * O que cada plano libera (26/11, piloto). O plano é o {@code signup_plan} da barbearia; sem plano,
- * tudo liberado (contas antigas e a demo continuam como estavam).
+ * O que cada plano libera. O plano é o {@code signup_plan} da barbearia; sem plano, tudo liberado
+ * (contas antigas e a demo continuam como estavam).
  *
- * <p>No PILOTO ficam desligados o cartão fidelidade, o clube de assinatura e os pacotes: no teste
- * grátis não há cobrança recorrente de cliente nem benefício acumulado que depois some.
+ * <ul>
+ *   <li><b>PILOTO</b> (26/11): sem cartão fidelidade, clube de assinatura e pacotes — no teste grátis
+ *       não há cobrança recorrente de cliente nem benefício acumulado que depois some.</li>
+ *   <li><b>GESTAO</b> (V59): tudo, menos a IA no WhatsApp — o painel funciona inteiro sem o bot.</li>
+ *   <li><b>GESTAO_IA</b>, <b>CORTESIA</b> e os antigos SOLO/EQUIPE/PRO: tudo liberado.</li>
+ * </ul>
  */
 @Service
 @RequiredArgsConstructor
@@ -28,18 +32,21 @@ public class PlanFeatures {
         /** Clube de assinatura (planos e benefícios). */
         CLUB,
         /** Pacotes de cortes pagos adiantado. */
-        PACKAGES
+        PACKAGES,
+        /** A IA atendendo no WhatsApp (o bot responde os clientes). */
+        AI_BOT
     }
 
     public static final String PILOT = "PILOTO";
+    public static final String MANAGEMENT_ONLY = "GESTAO";
 
     private final BarbershopRepository barbershopRepository;
 
     /** Funções desligadas para um plano. */
     public static Set<Feature> disabledFor(String plan) {
-        if (plan != null && PILOT.equals(plan.trim().toUpperCase(Locale.ROOT))) {
-            return EnumSet.of(Feature.LOYALTY, Feature.CLUB, Feature.PACKAGES);
-        }
+        String p = plan == null ? "" : plan.trim().toUpperCase(Locale.ROOT);
+        if (PILOT.equals(p)) return EnumSet.of(Feature.LOYALTY, Feature.CLUB, Feature.PACKAGES);
+        if (MANAGEMENT_ONLY.equals(p)) return EnumSet.of(Feature.AI_BOT);
         return EnumSet.noneOf(Feature.class);
     }
 

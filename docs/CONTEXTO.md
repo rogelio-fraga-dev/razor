@@ -42,7 +42,20 @@ t3.small no §8; design no §9; ordem no §10 de `docs/PLANO-PRODUTO-E-COBRANCA.
 1 tabela de preços (opção B) → 2 comissão do clube + agendar melhor → 3 design → 4 débitos → 5 assinatura do Razor
 → 6 clube no Asaas → 7 área do cliente → 8 importação. Conta de teste do Asaas criada (chave no `.env` local,
 `ASAAS_ENV=sandbox`). Conteúdo digital (vídeos de integração etc.) em `docs/CONTEUDO-DIGITAL.md`.
-**Servidor desligado.** Em andamento: passo 1.
+**Servidor desligado.**
+
+**Passo 1 ✅ (30/11, noite):** planos e preços no sistema.
+- V59: `plan_catalog` (GESTAO 119,90 / GESTAO_IA 229,90 / PILOTO / CORTESIA), `pricing_settings`, `barbershops.billing_cycle`,
+  `shop_price_agreements` (um vigente por vez), `price_offer_links` (só o hash do token). V60: trilha aceita 500 letras.
+- Backend em `com.razor.api.billing` (`RazorPricingService`, `PriceMath`). **Atenção:** já existiam `service.PricingService`
+  (preço de serviço) e `service.PlanPricingService` (benefício do clube) — por isso o nome `RazorPricingService`.
+- Console: aba **Planos** (tabela, regras, links de oferta) e, em cada barbearia, o bloco **Preço** (plano/ciclo, combinar
+  preço, voltar para a tabela, histórico). Cadastro aceita `/cadastro?oferta=TOKEN` (vale como convite).
+- Plano GESTAO (sem IA): o bot não responde (`PlanFeatures.AI_BOT`, checado no `WebhookRouter`).
+- Validado: 1043 testes; teste de ponta a ponta com 25 verificações (script no scratchpad, 2FA temporário ativado e
+  desativado no admin local). Banco local: backup `backups/pre-v59-20261130.dump`; ficaram 2 barbearias "Teste Oferta …"
+  de teste no banco local.
+- **Próximo:** passo 2 (comissão do clube + agendar melhor).
 
 **Respostas do usuário à lista de pendências (30/11):**
 - Chave da OpenAI: pode ficar a mesma do ambiente local.

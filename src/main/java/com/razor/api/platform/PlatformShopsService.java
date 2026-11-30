@@ -38,7 +38,7 @@ public class PlatformShopsService {
 
     public List<Map<String, Object>> list() {
         return jdbc.queryForList("""
-                select b.id, b.name, b.slug, b.city, b.status, b.signup_plan as plan, b.trial_ends_at, b.created_at,
+                select b.id, b.name, b.slug, b.city, b.status, b.signup_plan as plan, b.billing_cycle, b.trial_ends_at, b.created_at,
                        b.platform_note as note, b.whatsapp_instance,
                        (select u.name  from tenant_users u where u.barbershop_id = b.id and u.role = 'OWNER' order by u.created_at limit 1) as owner_name,
                        (select u.email from tenant_users u where u.barbershop_id = b.id and u.role = 'OWNER' order by u.created_at limit 1) as owner_email,
@@ -78,7 +78,7 @@ public class PlatformShopsService {
     @Transactional
     public void setPlan(UUID id, String plan) {
         String p = plan == null || plan.isBlank() ? null : plan.trim().toUpperCase(Locale.ROOT);
-        if (p != null && !Set.of("PILOTO", "SOLO", "EQUIPE", "PRO").contains(p)) throw new IllegalArgumentException("Plano inválido.");
+        if (p != null && !Set.of("PILOTO", "SOLO", "EQUIPE", "PRO", "GESTAO", "GESTAO_IA", "CORTESIA").contains(p)) throw new IllegalArgumentException("Plano inválido.");
         jdbc.update("update barbershops set signup_plan = ?, updated_at = now() where id = ?", p, id);
     }
 

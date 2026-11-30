@@ -13,6 +13,8 @@ import { signupFlow } from "../api/onboarding";
 import "./signup.css";
 
 const PLANOS: Record<string, { nome: string; resumo: string }> = {
+  gestao: { nome: "Gestão", resumo: "barbeiros ilimitados" },
+  gestao_ia: { nome: "Gestão + IA", resumo: "barbeiros ilimitados + IA no WhatsApp" },
   solo: { nome: "Solo", resumo: "1 barbeiro" },
   equipe: { nome: "Equipe", resumo: "até 5 barbeiros" },
   pro: { nome: "Pro", resumo: "até 10 barbeiros" },
@@ -33,17 +35,29 @@ function maskPhone(v: string): string {
 }
 
 type Status = { enabled: boolean; inviteOnly: boolean } | null;
+/** Prévia do link de oferta (GET /api/signup/offer/{token}). */
+type OfferPreview = { planCode: string; planName: string; billingCycle: "MONTHLY" | "YEARLY"; listPrice: number; price: number; durationMonths: number | null };
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function Signup() {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const params = new URLSearchParams(window.location.search);
   const invite = (params.get("convite") ?? "").trim();
+  const offerToken = (params.get("oferta") ?? "").trim();
   // Convite é sempre do piloto; sem convite vale o plano do link da landing.
   const planoParam = invite ? "piloto" : (params.get("plano") ?? "").toLowerCase();
   const plano = PLANOS[planoParam];
 
   const [status, setStatus] = useState<Status>(null);
+  // Link de oferta: undefined = carregando, null = não vale mais, objeto = vale.
+  const [offer, setOffer] = useState<OfferPreview | null | undefined>(offerToken ? undefined : null);
+  useEffect(() => {
+    if (!offerToken) return;
+    api.get<OfferPreview>(`/api/signup/offer/${encodeURIComponent(offerToken)}`, { ignore401: true })
+      .then(setOffer)
+      .catch(() => setOffer(null));
+  }, [offerToken]);
   useEffect(() => {
     api.get<{ enabled: boolean; inviteOnly: boolean }>("/api/signup/status", { ignore401: true })
       .then(setStatus)
@@ -82,6 +96,7 @@ export function Signup() {
         plan: plano ? planoParam : null,
         website: form.website,
         invite: invite || null,
+        offer: offer ? offerToken : null,
       });
       navigate("/comecar", { replace: true });
     } catch (err) {
@@ -95,7 +110,8 @@ export function Signup() {
   const legal = (file: string, label: string) =>
     SITE_URL ? <a href={`${SITE_URL}/${file}`} target="_blank" rel="noreferrer">{label}</a> : label;
 
-  const closed = status && (!status.enabled || (status.inviteOnly && !invite));
+  // Um link de oferta válido vale como convite.
+  const closed = status && (!status.enabled || (status.inviteOnly && !invite && !offer));
 
   return (
     <div className="auth-wrap su-wrap">
@@ -116,7 +132,7 @@ export function Signup() {
         <div className="auth-card su-card">
           <div className="brand su-brand-mobile"><RazorLogo size={24} /></div>
 
-          {status === null ? (
+          {status === null || offer === undefined ? (
             <p className="muted" role="status">Carregando…</p>
           ) : closed ? (
             <div className="su-closed">
@@ -131,11 +147,24 @@ export function Signup() {
             </div>
           ) : (
             <>
-              <span className="auth-tagline">{invite ? "Convite do piloto" : "Teste grátis de 14 dias"}</span>
+              <span className="auth-tagline">{offer ? "Oferta especial" : invite ? "Convite do piloto" : "Teste grátis de 14 dias"}</span>
               <h2 className="su-title">Criar minha barbearia</h2>
               <p className="muted su-sub">Sem cartão. Você configura tudo em seguida, passo a passo.</p>
 
-              {plano && (
+              {offerToken && offer === null && (
+                <div className="error" role="alert" style={{ marginBottom: 14 }}>Este link de oferta não vale mais (já foi usado, cancelado ou venceu). Fale com a gente.</div>
+              )}
+              {offer && (
+                <div className="su-plan su-offer" role="status">
+                  <span className="badge badge-plan">Oferta · {offer.planName}</span>
+                  <span>
+                    <b>{brl(offer.price)}{offer.billingCycle === "YEARLY" ? "/ano" : "/mês"}</b>
+                    {offer.price < offer.listPrice && <s className="faint" style={{ marginLeft: 6 }}>{brl(offer.listPrice)}</s>}
+                    <span className="faint"> · {offer.durationMonths ? `por ${offer.durationMonths} meses` : "preço travado enquanto for cliente"}</span>
+                  </span>
+                </div>
+              )}
+              {!offer && plano && (
                 <div className="su-plan" role="status">
                   <span className="badge badge-plan">Plano {plano.nome}</span>
                   <span className="faint">{plano.resumo}</span>

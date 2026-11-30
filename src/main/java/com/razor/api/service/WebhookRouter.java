@@ -68,9 +68,14 @@ public class WebhookRouter {
                 return;
             }
             TenantContext.set(tenant);
-            if (barbershopRepository != null && barbershopRepository.findById(tenant)
-                    .map(b -> "SUSPENDED".equals(b.getStatus())).orElse(false)) {
+            var shop = barbershopRepository == null ? null : barbershopRepository.findById(tenant).orElse(null);
+            if (shop != null && "SUSPENDED".equals(shop.getStatus())) {
                 log.info("[SUSPENSA] Barbearia suspensa pelo console: mensagem ignorada.");
+                return;
+            }
+            // Plano Gestão (V59): sem a IA no WhatsApp. O painel funciona inteiro; o bot fica quieto.
+            if (shop != null && PlanFeatures.disabledFor(shop.getSignupPlan()).contains(PlanFeatures.Feature.AI_BOT)) {
+                log.info("[PLANO] Barbearia no plano sem IA: mensagem não respondida pelo bot.");
                 return;
             }
 

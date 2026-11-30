@@ -18,6 +18,8 @@ import jakarta.validation.constraints.Size;
  * @param city      cidade da barbearia
  * @param plan      {@code ?plano=} do botao da landing: solo | equipe | pro (opcional)
  * @param website   honeypot: campo escondido da pagina. Gente nao ve e nao preenche; robo sim.
+ * @param invite    codigo do convite do piloto (quando o cadastro e so por convite)
+ * @param offer     token do link de oferta (V59): entra com o preco combinado e dispensa o convite
  */
 public record SignupRequest(
         @NotBlank(message = "Informe o nome da barbearia.") @Size(max = 120) String shopName,
@@ -28,11 +30,23 @@ public record SignupRequest(
         @NotBlank(message = "Informe a cidade.") @Size(max = 120) String city,
         @Size(max = 20) String plan,
         @Size(max = 200) String website,
-        @Size(max = 80) String invite) {
+        @Size(max = 80) String invite,
+        @Size(max = 80) String offer) {
 
     /** Sem convite (cadastro aberto). */
     public SignupRequest(String shopName, String ownerName, String email, String password, String whatsapp,
                          String city, String plan, String website) {
-        this(shopName, ownerName, email, password, whatsapp, city, plan, website, null);
+        this(shopName, ownerName, email, password, whatsapp, city, plan, website, null, null);
+    }
+
+    /** Com convite, sem oferta. */
+    public SignupRequest(String shopName, String ownerName, String email, String password, String whatsapp,
+                         String city, String plan, String website, String invite) {
+        this(shopName, ownerName, email, password, whatsapp, city, plan, website, invite, null);
+    }
+
+    /** O mesmo cadastro com outro plano (o da oferta). */
+    public SignupRequest withPlan(String newPlan) {
+        return new SignupRequest(shopName, ownerName, email, password, whatsapp, city, newPlan, website, invite, offer);
     }
 }

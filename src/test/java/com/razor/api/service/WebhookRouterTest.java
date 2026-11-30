@@ -44,6 +44,7 @@ class WebhookRouterTest {
     @Mock private TenantAdminService tenantAdminService;
     @Mock private BarbershopSettingsService barbershopSettingsService;
     @Mock private WhatsAppMessenger messenger;
+    @Mock private com.razor.api.repository.BarbershopRepository barbershopRepository;
     // Store REAL: a deduplicacao depende de gravar/ler de verdade.
     @org.mockito.Spy
     private com.razor.api.state.StateStore stateStore =
@@ -117,6 +118,7 @@ class WebhookRouterTest {
         when(tenantAdminService.isAdmin(CLIENTE)).thenReturn(false);
         when(barbershopSettingsService.isBotEnabled()).thenReturn(false); // dono desligou o bot
 
+        org.springframework.test.util.ReflectionTestUtils.setField(router, "barbershopRepository", barbershopRepository);
         router.processWebhook(webhook("inst", CLIENTE, "m10"));
 
         verify(customerConversationService, never()).processCustomerMessage(any(), any());
@@ -203,5 +205,41 @@ class WebhookRouterTest {
 
         // grava o marcador de throttle uma unica vez
         verify(stateStore, Mockito.times(1)).put(eq("warn:unknown-instance:fantasma"), any(), any());
+    }
+
+    @Test
+    @DisplayName("plano Gestão (sem IA): a mensagem do cliente não é respondida pelo bot")
+    void managementPlan_botStaysQuiet() {
+        UUID shopId = UUID.randomUUID();
+        when(tenantResolver.resolveByInstance("inst")).thenReturn(shopId);
+        when(barbershopRepository.findById(shopId)).thenReturn(java.util.Optional.of(
+                com.razor.api.model.Barbershop.builder().id(shopId).status("ACTIVE").signupPlan("GESTAO").build()));
+        when(interactionRepository.existsByMessageId("m9")).thenReturn(false);
+        when(barbershopSettingsService.isBotEnabled()).thenReturn(true);
+
+        // Campo opcional (@Autowired required=false): o @InjectMocks por construtor não o preenche.
+        org.springframework.test.util.ReflectionTestUtils.setField(router, "barbershopRepository", barbershopRepository);
+        router.processWebhook(webhook("inst", CLIENTE, "m9"));
+
+        verify(customerConversationService, never()).processCustomerMessage(any(), any());
+        verify(adminCommandService, never()).processAdminMessage(any(), any());
+    }
+
+    @Test
+    @DisplayName("plano Gestão + IA: o bot responde normalmente")
+    void aiPlan_botAnswers() {
+        UUID shopId = UUID.randomUUID();
+        when(tenantResolver.resolveByInstance("inst")).thenReturn(shopId);
+        when(barbershopRepository.findById(shopId)).thenReturn(java.util.Optional.of(
+                com.razor.api.model.Barbershop.builder().id(shopId).status("ACTIVE").signupPlan("GESTAO_IA").build()));
+        when(interactionRepository.existsByMessageId("m10")).thenReturn(false);
+        when(tenantAdminService.isAdmin(CLIENTE)).thenReturn(false);
+        when(customerService.isCustomerPaused(CLIENTE)).thenReturn(false);
+        when(barbershopSettingsService.isBotEnabled()).thenReturn(true);
+
+        org.springframework.test.util.ReflectionTestUtils.setField(router, "barbershopRepository", barbershopRepository);
+        router.processWebhook(webhook("inst", CLIENTE, "m10"));
+
+        verify(customerConversationService).processCustomerMessage(any(), eq(CLIENTE));
     }
 }

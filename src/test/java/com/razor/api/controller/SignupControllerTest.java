@@ -36,6 +36,7 @@ class SignupControllerTest {
 
     @Mock private SignupService signupService;
     @Mock private JwtService jwtService;
+    @Mock private com.razor.api.billing.RazorPricingService pricing;
 
     private RazorProperties properties;
     private SignupController controller;
@@ -44,7 +45,7 @@ class SignupControllerTest {
     void setUp() {
         properties = new RazorProperties();
         controller = new SignupController(signupService, jwtService, new SessionCookies(properties),
-                CookieCsrfTokenRepository.withHttpOnlyFalse(), properties);
+                CookieCsrfTokenRepository.withHttpOnlyFalse(), properties, pricing);
     }
 
     private SignupRequest req() {
@@ -110,5 +111,60 @@ class SignupControllerTest {
         assertThat(controller.signup(errado, new MockHttpServletRequest(), new MockHttpServletResponse()).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(controller.status()).containsEntry("enabled", true).containsEntry("inviteOnly", true);
+    }
+
+    private static com.razor.api.billing.RazorPricingService.Offer offer() {
+        return new com.razor.api.billing.RazorPricingService.Offer(UUID.randomUUID(), "GESTAO_IA", "MONTHLY", "FIXED",
+                new java.math.BigDecimal("250.00"), null, null, true, "primeiro cliente", "acordo de janeiro",
+                LocalDateTime.now().plusDays(7), LocalDateTime.now(), null, null, null, UUID.randomUUID(), LocalDateTime.now());
+    }
+
+    @Test
+    @DisplayName("link de oferta: vale como convite, troca o plano pelo da oferta e grava o preço combinado")
+    void signup_withOffer() {
+        properties.getSignup().setInviteCode("piloto-abc");
+        var o = offer();
+        when(pricing.reserveOffer("tok")).thenReturn(java.util.Optional.of(o));
+        UUID shopId = UUID.randomUUID();
+        Barbershop shop = Barbershop.builder().id(shopId).slug("b").status(Barbershop.STATUS_TRIAL).build();
+        TenantUser owner = TenantUser.builder().id(UUID.randomUUID()).barbershopId(shopId).email("ze@loja.com")
+                .name("José").role(UserRole.OWNER).build();
+        org.mockito.ArgumentCaptor<SignupRequest> sent = org.mockito.ArgumentCaptor.forClass(SignupRequest.class);
+        when(signupService.signup(sent.capture())).thenReturn(new Provisioned(shop, owner));
+        when(jwtService.issue(owner)).thenReturn("jwt");
+
+        SignupRequest r = new SignupRequest("Barbearia do Zé", "José", "ze@loja.com", "senha1234", "21970001111",
+                "Niterói", "solo", null, null, "tok");
+        ResponseEntity<Object> resp = controller.signup(r, new MockHttpServletRequest(), new MockHttpServletResponse());
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(sent.getValue().plan()).isEqualTo("GESTAO_IA");
+        verify(pricing).bindOffer(o, shopId);
+    }
+
+    @Test
+    @DisplayName("link de oferta usado/vencido: 410 e nada é criado")
+    void signup_offerGone() {
+        when(pricing.reserveOffer("velho")).thenReturn(java.util.Optional.empty());
+        SignupRequest r = new SignupRequest("B", "J", "a@b.com", "senha1234", "21970001111", "Rio", null, null, null, "velho");
+        assertThat(controller.signup(r, new MockHttpServletRequest(), new MockHttpServletResponse()).getStatusCode())
+                .isEqualTo(HttpStatus.GONE);
+        verify(signupService, never()).signup(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("cadastro falhou: o link de oferta volta a valer")
+    void signup_offerReleasedOnFailure() {
+        var o = offer();
+        when(pricing.reserveOffer("tok")).thenReturn(java.util.Optional.of(o));
+        when(signupService.signup(org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new com.razor.api.service.ConflictException("Este e-mail já tem conta. Entre pelo login."));
+        SignupRequest r = new SignupRequest("B", "J", "a@b.com", "senha1234", "21970001111", "Rio", null, null, null, "tok");
+        try {
+            controller.signup(r, new MockHttpServletRequest(), new MockHttpServletResponse());
+        } catch (RuntimeException expected) {
+            // o handler global transforma em 409; aqui só importa devolver o link
+        }
+        verify(pricing).releaseOffer(o.id());
     }
 }
