@@ -13,7 +13,7 @@ _Última atualização: 2026-11-30 — piloto pausado; plano de débitos, planos
 concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a cobrança no sandbox do Asaas).
 
 **Feito em 30/11:**
-- Servidor do piloto **DESLIGADO** (backup `razor-20261130-165954.dump` antes). Conta de teste do primeiro
+- Servidor do piloto desligado à tarde e **religado à noite** (backup `razor-20261130-165954.dump` antes). Conta de teste do primeiro
   prospect intacta no banco (ele não usou). Piloto **sem data** — só religar quando o usuário mandar.
 - Landing e tela de cadastro: "resultado dia 02/12" → "data anunciada em breve".
 - Etiqueta de custo `projeto` na AWS: já estava ativa desde 26/11.
@@ -34,6 +34,10 @@ concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a
   R$ 229,90 por unidade). **Preço por barbearia** desenhado em §4.2: tabela do site editável no console + preço
   combinado por barbearia (valor ou desconto, validade, cortesia, cota de IA, taxas incluídas) + link de oferta.
 
+**30/11 (noite): servidor RELIGADO por ordem do usuário**: fica ligado; vamos subindo e vendo em produção.
+Gateway confirmado: **Asaas** (comparativo e cuidados no plano §7). Controle por barbearia, gasto e proposta de
+t3.small no §8; design no §9; ordem no §10 de `docs/PLANO-PRODUTO-E-COBRANCA.md`.
+
 **ORDEM DE TRABALHO combinada em 30/11 (noite)** — preços: **opção B** (Gestão R$ 119,90 · Gestão + IA R$ 229,90
 por unidade, 2.000 conversas, anual pague 10 use 12, Rede −20%, 14 dias de teste).
 
@@ -47,7 +51,7 @@ por unidade, 2.000 conversas, anual pague 10 use 12, Rede −20%, 14 dias de tes
 | 6 | Conta Asaas da barbearia + clube recorrente + Central do clube + baixa manual | depois do 5 |
 | 7 | **Área do cliente** (perfil, agendamentos, clube: trocar cartão e cancelar) | depois do 6 |
 | 8 | Importação da planilha + "falta reativar" + pop-up; comissão do clube; agendar melhor | depois do 7 |
-| — | Landing no ar sem servidor (GitHub/Cloudflare Pages) | ✋ resposta pendente |
+| — | Trocar a máquina para t3.small (~US$ 17/mês) e ajustar o orçamento | ✋ decidir |
 | — | Pausados: piloto, Reels, 5 barbearias, grupo; rede de unidades de verdade, IA escolhe barbeiro, caderninho, anúncios; CNPJ/INPI/domínio/advogado | só quando ele mandar |
 
 **Respostas do usuário à lista de pendências (30/11):**

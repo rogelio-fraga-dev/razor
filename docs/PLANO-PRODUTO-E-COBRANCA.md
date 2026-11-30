@@ -1,6 +1,7 @@
-# Plano: débitos, melhorias, planos do Razor, área do cliente e cobrança (30/11/2026)
+# Plano: débitos, melhorias, planos do Razor, área do cliente e cobrança (30/11/2026, atualizado à noite)
 
-Organizado em 30/11. O piloto está **pausado** (servidor desligado, data a definir). Este documento junta o
+Organizado em 30/11. O piloto está **sem data**, mas o **servidor voltou a ficar ligado** (30/11, noite, ordem do
+usuário): vamos subindo as mudanças e vendo o comportamento em produção. Este documento junta o
 que vem agora: débitos técnicos, melhorias, os **planos por unidade** como modelo normal do Razor, a **área do
 cliente** e as duas cobranças (a **assinatura do Razor** e o **dinheiro das barbearias**), com a pesquisa de
 como os concorrentes fazem.
@@ -245,10 +246,100 @@ São duas cobranças diferentes, no mesmo gateway (Asaas), em contas diferentes:
 
 ---
 
-## 7. Decisões pendentes ✋
+## 7. Gateway: por que o Asaas (comparativo de 30/11)
 
-1. **Landing no ar sem servidor:** publicar a pasta `site/` (estática) de graça no GitHub Pages ou no
-   Cloudflare Pages e apontar `razor.<domínio>` para lá; ou religar só o servidor (custa o mesmo que ligado).
+| Gateway | Vantagens | Desvantagens |
+|---|---|---|
+| **Asaas** ✅ escolhido | Feito para cobrança recorrente de pequena empresa; assinatura no cartão, **PIX Automático** e boleto; **baixa manual nativa** ("recebido em dinheiro"); sem mensalidade, tarifas publicadas (cartão ~2,99% + R$ 0,49; Pix ~R$ 0,99–1,99); **sandbox grátis e aberto**; subcontas + split para o futuro; instituição de pagamento autorizada pelo Banco Central; um concorrente (BestBarbers) e muitas barbearias já usam | Relatos de **conta bloqueada e saldo retido** em "reanálise" (KYC) e suporte lento (Reclame Aqui); split **bloqueado por padrão** em conta nova; subconta nova em avaliação (sem assinatura, teto R$ 2.000); sem "Conectar com Asaas" (a chave de API é colada) |
+| Mercado Pago | Marca conhecida; muita barbearia já tem a maquininha Point; "Conectar" por OAuth; novas tentativas automáticas no cartão; split com `marketplace_fee` | **Sem baixa manual** nativa; assinatura pela API pensada para cartão; **PIX Automático pela API pouco documentado** (e exige CNPJ com 6+ meses); taxas maiores sem negociação; também tem relatos de bloqueio |
+| Pagar.me (Stone) | Split avançado e robusto; grupo Stone (maquininhas) | Credenciamento comercial, voltado a empresa maior; taxas negociadas caso a caso; Pix só em contas configuradas; mais burocrático para começar |
+| Iugu | Referência em SaaS/recorrência; subcontas e split nativos; PIX Automático | Preço sob consulta / mensalidade (~R$ 149); foco em empresas maiores |
+| Vindi | Especialista em recorrência (novas tentativas inteligentes) | Mensalidade ~R$ 299; split só no plano Pro (faturamento alto) |
+| Efí (ex-Gerencianet) | API de Pix forte; sem mensalidade | Pix ~R$ 3,50 por recebimento; menos usado para assinatura no cartão em sistemas de nicho |
+| Stripe | Melhor API do mercado; Connect para plataformas | No Brasil: Pix limitado, sem baixa manual, taxas de cartão maiores; pensado para fora do país |
+
+**Conclusão:** o Asaas continua sendo a melhor escolha **para agora**: é o único que junta assinatura no cartão +
+PIX Automático + baixa manual + sandbox aberto + sem mensalidade, e cabe em CPF/CNPJ pequeno. Pagar.me, Iugu e
+Vindi fazem sentido quando o Razor tiver volume.
+
+**Segurança: o que fazer para reduzir o risco (vale para qualquer gateway):**
+1. **O dinheiro nunca passa pelo Razor:** cada barbearia na própria conta, no próprio CNPJ. Um bloqueio afeta uma
+   barbearia, não todas, e o Razor não vira intermediador de pagamento.
+2. **Transferência automática diária** da conta Asaas para o banco da barbearia: pouco saldo parado = pouco a
+   reter se houver reanálise.
+3. Cadastro certinho (CNPJ regular na Receita, documentos, endereço): a maior causa de reanálise é cadastro
+   irregular. Chargeback baixo: termos do clube claros e cancelamento fácil.
+4. Chave de API **sem permissão de transferência/saque**, guardada cifrada.
+5. **O Razor fala com o gateway por uma interface própria** (`PaymentGateway`): se o Asaas der problema, dá para
+   ligar o Mercado Pago numa barbearia sem reescrever o sistema. A baixa manual e as mensalidades ficam no Razor
+   (fonte da verdade), não no gateway.
+
+## 8. Produção ligada e controle por barbearia
+
+**Decisão de 30/11 (noite):** servidor e landing **ficam ligados**; as mudanças vão subindo (push no master →
+deploy automático com rollback) e acompanhamos o comportamento real.
+
+**Gasto medido (AWS, etiqueta `projeto=razor`):** 26/11 US$ 1,13 (parcial) · 27, 28 e 29/11 US$ 2,09 por dia ·
+30/11 US$ 0,82 (até desligar), **≈ US$ 8,20 no total**. Crédito restante na conta: **US$ 165,65** (vence 05/2027,
+vale também para o curso).
+- Ligado o mês todo na máquina atual (c7i-flex.large, 4 GB): **~US$ 63/mês**. O crédito acaba por volta de
+  **fevereiro de 2027**; depois disso é cobrança no cartão.
+- ✋ **Proposta:** trocar para **t3.small** (2 GB + swap; o sistema usou ~1 GB com tudo ligado): **~US$ 17/mês**, e o
+  crédito chega até maio. A troca leva ~5 min com a máquina parada. Subir de novo quando entrarem várias barbearias.
+- Ajustar o orçamento (`razor-piloto`, avisos em US$ 5/10) para o novo valor mensal, senão o aviso dispara todo mês.
+
+**Desligar uma barbearia só (já existe):** no console, aba Barbearias → **Suspender** bloqueia o login do painel e o
+bot daquela barbearia; **Reativar** volta. Dá para ter 10 e suspender 4 deixando 6 funcionando. O que falta:
+- **Ações em massa**: marcar várias e suspender, reativar ou estender o teste de uma vez.
+- **Níveis de desligamento**, para não ser tudo ou nada:
+  - *Bot pausado*: o painel funciona, o WhatsApp não responde sozinho;
+  - *Só leitura*: vê e exporta, não cria agendamento (o mesmo degrau da régua de cobrança);
+  - *Suspensa*: sem login e sem bot (o de hoje);
+  - *Desconectar o WhatsApp*: derruba a sessão da Evolution daquela barbearia (libera memória do servidor).
+- Motivo e data em cada mudança (já vai para a Trilha) e aviso automático ao dono da barbearia.
+- A régua de cobrança (§4) usa exatamente esses níveis: atrasou → só leitura → suspensa.
+
+## 9. Design: console e painel das barbearias
+
+**Já feito (26/11):** o **menu do botão direito na agenda** está no ar. Clicar com o botão direito num horário
+abre fechar comanda, abrir comanda, compareceu/faltou, sinal, WhatsApp e cancelar
+(`web/src/components/agenda/AgendaContextMenu.tsx`).
+
+**Como vamos fazer:**
+1. **Auditoria visual:** fotografar todas as telas (console e painel; computador e celular; tema claro e escuro)
+   com o Playwright, listar o que está feio ou confuso, e mostrar antes de mexer.
+2. **Console (prioridade, é onde ficam os preços):**
+   - Visão geral com os números do negócio: barbearias por situação (teste, ativa, atrasada, suspensa), receita
+     do mês (MRR), custo de IA, alertas.
+   - Barbearias em tabela com filtros, busca e **ações em massa**; página de cada barbearia com abas: Resumo,
+     **Preço**, Uso, WhatsApp, Anotações, Trilha.
+   - Nova aba **Planos** (tabela de preços, opção B).
+3. **Painel da barbearia: atalhos rápidos:**
+   - Cartão rápido ao passar o mouse (ou segurar, no celular) no horário: cliente, telefone, último corte,
+     assinante 💎, valor, observação, faltas anteriores.
+   - Botão direito também na lista de clientes e nas comandas.
+   - Atalhos de teclado na agenda (N = novo horário, setas = trocar dia, H = hoje).
+   - Revisar a agenda no celular (toque longo = menu do botão direito).
+   - Os itens antigos do ROADMAP que ainda fazem sentido (perfil completo do barbeiro, limite de agendamentos
+     por cliente) entram na auditoria.
+
+## 10. Ordem de trabalho (30/11, noite)
+
+| # | Bloco |
+|---|---|
+| 1 | **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema + landing lendo a tabela |
+| 2 | **Design**: auditoria → console (visão geral, barbearias com ações em massa e níveis de desligamento, Planos) → atalhos do painel |
+| 3 | ✋ Conta de teste do Asaas (e-mail dele) |
+| 4 | Débitos: Vite 6+ → painel em partes → Testcontainers → `docs/SEGREDOS.md` → Playwright |
+| 5 | Base do Asaas (interface `PaymentGateway`) + assinatura do Razor + régua + "Meu plano" |
+| 6 | Conta Asaas da barbearia + clube + Central do clube |
+| 7 | Área do cliente |
+| 8 | Importação + reativação + comissão do clube + agendar melhor |
+
+## 11. Decisões pendentes ✋
+
+1. ~~Landing no ar sem servidor~~: servidor religado em 30/11, a landing segue nele.
+   **Nova:** trocar a máquina para t3.small (§8) e ajustar o orçamento.
 2. ~~Histórico do git com nomes reais~~ — reescrito em 30/11.
 3. **Assinatura de commits:** criar a chave e cadastrar no GitHub.
 4. ~~Preços finais~~ — **opção B** escolhida em 30/11 (editável depois no console).
@@ -264,3 +355,11 @@ São duas cobranças diferentes, no mesmo gateway (Asaas), em contas diferentes:
 - BestBarbers — clube: https://www.bestbarbers.app/clube-de-assinaturas · sistema: https://www.bestbarbers.app/sistema-para-barbearia
 - Asaas — subcontas: https://docs.asaas.com/docs/creating-subaccounts · split: https://docs.asaas.com/docs/split-de-pagamentos
 - Booksy × Fresha: https://pabau.com/blog/fresha-vs-booksy/ · https://twizzlo.com/articles/fresha-vs-booksy/
+- Gateways (30/11, noite): comparativos https://nacao.digital/blog/como-escolher-gateway-de-pagamento/ ·
+  https://mindconsulting.com.br/2026/07/gateways-pagamento-online-brasil-comparativo-2026/ ·
+  https://www.abacatepay.com/blog/melhores-apis-de-pagamento-brasil · Asaas no Reclame Aqui (bloqueios/reanálise):
+  https://www.reclameaqui.com.br/asaas-gestao-financeira/conta-bloqueada-e-saldo-retido-para-reanalise-sem-suporte_ChifuX7y6Pf4JXVU/ ·
+  Mercado Pago assinaturas: https://www.mercadopago.com.br/developers/pt/docs/subscriptions/integration-configuration/subscription-associated-plan ·
+  Mercado Pago split: https://www.mercadopago.com.br/blog/split-de-pagamento-checkout-divisao-comissoes ·
+  Pagar.me Pix: https://docs.pagar.me/reference/pix-2 · Iugu split: https://dev.iugu.com/docs/split-de-pagamento ·
+  Vindi: https://pluga.co/vindi/
