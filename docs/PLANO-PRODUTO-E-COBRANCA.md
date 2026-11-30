@@ -112,7 +112,7 @@ cartão, encerra no fim do ciclo e cria outra assinatura; acompanha a taxa de at
 
 Barbeiros ilimitados em todos. Anual com desconto (o mercado usa 15–30%).
 
-### 4.1 Opções de preço (preço normal do Razor, não é preço de piloto) ✋ escolher
+### 4.1 Opções de preço (preço normal do Razor, não é preço de piloto) — ✅ **escolhida a B em 30/11**
 
 Referência do mercado (30/11): sistemas só de gestão ficam entre **R$ 80 e R$ 190/mês** (AppBarber, Trinks, Avec,
 Belasis), quase sempre cobrando mais conforme o número de profissionais; com IA no WhatsApp, o BestBarbers parte
@@ -251,8 +251,7 @@ São duas cobranças diferentes, no mesmo gateway (Asaas), em contas diferentes:
    Cloudflare Pages e apontar `razor.<domínio>` para lá; ou religar só o servidor (custa o mesmo que ligado).
 2. ~~Histórico do git com nomes reais~~ — reescrito em 30/11.
 3. **Assinatura de commits:** criar a chave e cadastrar no GitHub.
-4. **Preços finais**: escolher entre as opções A, B e C (seção 4.1). Como a tabela fica editável no console, a
-   escolha não trava a construção.
+4. ~~Preços finais~~ — **opção B** escolhida em 30/11 (editável depois no console).
 5. Contas de **sandbox do Asaas** (Razor + 2 barbearias de teste).
 6. CNPJ (necessário para nota fiscal ao primeiro cliente e para o PIX Automático na conta do Razor).
 

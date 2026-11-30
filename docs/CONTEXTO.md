@@ -34,6 +34,22 @@ concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a
   R$ 229,90 por unidade). **Preço por barbearia** desenhado em §4.2: tabela do site editável no console + preço
   combinado por barbearia (valor ou desconto, validade, cortesia, cota de IA, taxas incluídas) + link de oferta.
 
+**ORDEM DE TRABALHO combinada em 30/11 (noite)** — preços: **opção B** (Gestão R$ 119,90 · Gestão + IA R$ 229,90
+por unidade, 2.000 conversas, anual pague 10 use 12, Rede −20%, 14 dias de teste).
+
+| # | Bloco | Situação |
+|---|---|---|
+| 1 | **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema (GESTAO / GESTAO_IA / PILOTO / CORTESIA, funções por plano) + landing lendo a tabela | ▶ primeiro |
+| 2 | **Design do painel** ("está bem zoado") | ▶ junto/depois do 1 |
+| 3 | Contas de teste no sandbox do Asaas | ✋ cadastro precisa do e-mail dele |
+| 4 | Débitos: Vite 6+ → painel em partes → Testcontainers → `docs/SEGREDOS.md` → Playwright | depois do 1–2 |
+| 5 | Base do Asaas + **assinatura do Razor** (situação TESTE→ATIVA→ATRASADA→SÓ LEITURA→SUSPENSA, régua, "Meu plano", MRR no console) | depois do 4 |
+| 6 | Conta Asaas da barbearia + clube recorrente + Central do clube + baixa manual | depois do 5 |
+| 7 | **Área do cliente** (perfil, agendamentos, clube: trocar cartão e cancelar) | depois do 6 |
+| 8 | Importação da planilha + "falta reativar" + pop-up; comissão do clube; agendar melhor | depois do 7 |
+| — | Landing no ar sem servidor (GitHub/Cloudflare Pages) | ✋ resposta pendente |
+| — | Pausados: piloto, Reels, 5 barbearias, grupo; rede de unidades de verdade, IA escolhe barbeiro, caderninho, anúncios; CNPJ/INPI/domínio/advogado | só quando ele mandar |
+
 **Respostas do usuário à lista de pendências (30/11):**
 - Chave da OpenAI: pode ficar a mesma do ambiente local.
 - 2FA do console e rota do `inovalayer` no túnel: **já feitos** por ele.
