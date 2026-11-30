@@ -276,8 +276,8 @@ Vindi fazem sentido quando o Razor tiver volume.
 
 ## 8. Produção ligada e controle por barbearia
 
-**Decisão de 30/11 (noite):** servidor e landing **ficam ligados**; as mudanças vão subindo (push no master →
-deploy automático com rollback) e acompanhamos o comportamento real.
+**30/11 (noite):** o servidor foi religado e depois **desligado de novo** a pedido do usuário. Quando ele mandar
+ligar, a ideia é deixar ligado e ir subindo as mudanças (push no master → deploy automático com rollback).
 
 **Gasto medido (AWS, etiqueta `projeto=razor`):** 26/11 US$ 1,13 (parcial) · 27, 28 e 29/11 US$ 2,09 por dia ·
 30/11 US$ 0,82 (até desligar), **≈ US$ 8,20 no total**. Crédito restante na conta: **US$ 165,65** (vence 05/2027,

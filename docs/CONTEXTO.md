@@ -34,7 +34,7 @@ concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a
   R$ 229,90 por unidade). **Preço por barbearia** desenhado em §4.2: tabela do site editável no console + preço
   combinado por barbearia (valor ou desconto, validade, cortesia, cota de IA, taxas incluídas) + link de oferta.
 
-**30/11 (noite): servidor RELIGADO por ordem do usuário**: fica ligado; vamos subindo e vendo em produção.
+**30/11 (noite): servidor religado e, em seguida, DESLIGADO de novo por ordem do usuário** (backup razor-20261130-174547.dump). Ligar só quando ele mandar; a ideia é depois deixar ligado e ir subindo as mudanças.
 Gateway confirmado: **Asaas** (comparativo e cuidados no plano §7). Controle por barbearia, gasto e proposta de
 t3.small no §8; design no §9; ordem no §10 de `docs/PLANO-PRODUTO-E-COBRANCA.md`.
 
