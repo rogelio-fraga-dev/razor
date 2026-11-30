@@ -286,13 +286,43 @@ function setPeriod(annual) {
     if (!val) return;
     val.textContent = "R$ " + val.dataset[annual ? "a" : "m"];
     if (note) {
-      note.textContent = annual ? `R$ ${val.dataset.total} à vista no ano · economize 2 meses` : "";
+      note.textContent = annual ? `R$ ${val.dataset.total} por ano · pague 10 meses, leve 12` : "";
       note.hidden = !annual;
     }
   });
 }
-tgM?.addEventListener("click", () => setPeriod(false));
-tgA?.addEventListener("click", () => setPeriod(true));
+let annualOn = false;
+tgM?.addEventListener("click", () => { annualOn = false; setPeriod(false); });
+tgA?.addEventListener("click", () => { annualOn = true; setPeriod(true); });
+
+// ---- Preços da tabela do console (V59) ---------------------------------------
+// O nginx da landing repassa só esta rota ao backend (mesma origem, sem CORS). Se o backend
+// estiver fora, ou a página for aberta do disco, ficam os valores escritos no HTML.
+const brNum = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const setText = (sel, text) => $$(sel).forEach((el) => { el.textContent = text; });
+if (location.protocol.startsWith("http")) {
+  fetch("/api/public/pricing", { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.plans)) return;
+      data.plans.forEach((pl) => {
+        const val = $(`.plan[data-plan="${pl.code}"] .val`);
+        if (!val || pl.monthlyPrice == null) return;
+        const yearly = pl.yearlyPrice ?? pl.monthlyPrice * 12;
+        val.dataset.m = brNum(pl.monthlyPrice);
+        val.dataset.a = brNum(yearly / 12);
+        val.dataset.total = brNum(yearly);
+        if (pl.code === "GESTAO_IA" && pl.aiConversations != null) setText(".js-ai", pl.aiConversations.toLocaleString("pt-BR"));
+      });
+      if (data.aiPackSize) setText(".js-pack", Number(data.aiPackSize).toLocaleString("pt-BR"));
+      if (data.aiPackPrice != null) setText(".js-pack-price", "R$ " + brNum(data.aiPackPrice));
+      if (data.networkDiscountPct != null) setText(".js-network", String(Number(data.networkDiscountPct)).replace(".", ","));
+      if (data.trialDays != null) setText(".js-trial", String(data.trialDays));
+      if (data.setupFeeMonthly != null) setText(".js-setup", "R$ " + brNum(data.setupFeeMonthly).replace(",00", ""));
+      setPeriod(annualOn);
+    })
+    .catch(() => { /* sem backend: valores do HTML */ });
+}
 
 // ---- Inclinação sutil nos cartões (desktop) --------------------------------
 if (!reduced && matchMedia("(hover: hover)").matches) {

@@ -51,8 +51,9 @@
     <nav class="nav-links" id="nav-links" aria-label="Navegação principal">
       <a href="#ia">A IA</a>
       <a href="#painel">Painel</a>
+      <a href="#clube">Clube</a>
       <a href="#site-pronto">Seu site</a>
-      <a href="#calculadora">Calculadora</a>
+      <a href="#planos">Planos</a>
       <a href="#teste-gratis">Piloto</a>
       <a href="#faq">FAQ</a>
       <a class="nav-only-mobile" href="/app" data-panel>Entrar no painel</a>
@@ -539,6 +540,52 @@
   </div>
 </section>
 
+<!-- ============ CLUBE DE ASSINATURA ============ -->
+<section class="club" id="clube">
+  <div class="wrap club-grid">
+    <div class="club-copy">
+      <div class="sec-head rv">
+        <span class="eyebrow">CLUBE DE ASSINATURA</span>
+        <h2>Receita que se repete<br /><em>todo mês.</em></h2>
+        <p class="lead">Monte os planos do seu clube — corte ilimitado, corte + barba, o que fizer sentido — e o
+        Razor cuida do resto: sabe quem é assinante, aplica o benefício na comanda e mostra quanto o clube rende.</p>
+      </div>
+      <ul class="club-points rv d1">
+        <li><b>💎 Assinante aparece na agenda</b><span>O barbeiro já sabe quem é do clube antes de o cliente sentar.</span></li>
+        <li><b>Benefício aplicado sozinho</b><span>Na comanda, o que o plano cobre sai do valor; o extra é cobrado à parte.</span></li>
+        <li><b>Recorrência na palma da mão</b><span>Assinantes ativos, receita do clube no mês e quem está para renovar, num cartão do painel.</span></li>
+        <li><b>Comissão do clube do seu jeito</b><span>Um pote com parte do que o clube recebeu, dividido pela produtividade de cada barbeiro — ou valor fixo por atendimento.</span></li>
+        <li class="club-soon"><b>Cobrança automática no cartão e no PIX Automático <i>em breve</i></b>
+          <span>O cliente assina pelo link, paga sozinho todo mês e você só dá baixa quando ele pagar no balcão.
+          <strong>O dinheiro cai direto na conta da sua barbearia</strong> — o Razor nunca segura o seu dinheiro.</span></li>
+      </ul>
+      <p class="club-migrate rv d2">Já tem clube em outro sistema? A gente importa seus assinantes, e cada um cadastra o
+      cartão uma vez, mantendo o mesmo dia e o mesmo preço.</p>
+    </div>
+
+    <div class="club-visual rv d1" aria-hidden="true">
+      <div class="club-card">
+        <div class="cc-head"><b>Clube da barbearia</b><span class="mono">dezembro</span></div>
+        <div class="cc-kpis">
+          <div><span>Recebido no mês</span><b class="mono">R$ 8.940</b></div>
+          <div><span>Assinantes ativos</span><b class="mono">94</b></div>
+          <div><span>Renovam esta semana</span><b class="mono">17</b></div>
+        </div>
+        <div class="cc-bars">
+          <i style="--h:46%"></i><i style="--h:52%"></i><i style="--h:58%"></i><i style="--h:63%"></i><i style="--h:71%"></i><i style="--h:84%"></i>
+        </div>
+        <ul class="cc-list">
+          <li><span class="cc-av">MA</span><div><b>Marcos A.</b><em>Corte ilimitado · R$ 89,90</em></div><i class="cc-ok">pago</i></li>
+          <li><span class="cc-av">JP</span><div><b>João P.</b><em>Corte + Barba · R$ 129,90</em></div><i class="cc-ok">pago</i></li>
+          <li><span class="cc-av">RS</span><div><b>Rafael S.</b><em>Corte + Barba · R$ 129,90</em></div><i class="cc-late">atrasado</i><button tabindex="-1">Cobrar no WhatsApp</button></li>
+          <li><span class="cc-av">TL</span><div><b>Thiago L.</b><em>Black · R$ 159,90</em></div><i class="cc-ok">pago</i></li>
+        </ul>
+      </div>
+      <p class="club-caption">Ilustração com dados de exemplo.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CALCULADORA ============ -->
 <section class="calc" id="calculadora">
   <div class="calc-glow" aria-hidden="true"></div>
@@ -646,7 +693,75 @@
   </div>
 </section>
 
-<!-- PLANOS: fora do ar durante o piloto (volta depois, com os preços definidos). -->
+<!-- ============ PLANOS ============ -->
+<!-- Valores da tabela do console (V59, opção B). O script tenta ler /api/public/pricing (o nginx
+     da landing repassa ao backend); sem resposta, ficam estes valores. -->
+<section class="pricing" id="planos">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <span class="eyebrow">PLANOS</span>
+      <h2>Preço por unidade.<br /><em>Barbeiros ilimitados.</em></h2>
+      <p class="lead">Você paga pela barbearia, não por cadeira. Coloque quantos barbeiros quiser, em qualquer plano.</p>
+      <div class="toggle" role="group" aria-label="Período de cobrança">
+        <button class="tg active" id="tg-m" type="button" aria-pressed="true">Mensal</button>
+        <button class="tg" id="tg-a" type="button" aria-pressed="false">Anual <span class="save">2 meses grátis</span></button>
+      </div>
+    </div>
+    <div class="plans">
+      <article class="plan rv" data-plan="GESTAO">
+        <h3 class="p-name mono">GESTÃO</h3>
+        <p class="p-for">A barbearia inteira organizada, sem a IA no WhatsApp.</p>
+        <p class="p-price"><span class="mono val" data-m="119,90" data-a="99,92" data-total="1.199,00">R$ 119,90</span><small>/mês</small></p>
+        <p class="p-total mono" hidden></p>
+        <ul>
+          <li>Barbeiros ilimitados</li>
+          <li>Agenda de toda a equipe e agendamento online</li>
+          <li>Comandas, caixa, despesas e DRE</li>
+          <li>Comissões, vales e acerto</li>
+          <li>Clube de assinatura, pacotes e fidelidade</li>
+          <li>Clientes e retenção (quem sumiu)</li>
+          <li>Site próprio com editor</li>
+          <li>App no celular para dono e barbeiros</li>
+        </ul>
+        <a class="btn btn-ghost" href="#planos" data-cta="gestao">Começar com o Gestão</a>
+      </article>
+      <article class="plan featured rv d1" data-plan="GESTAO_IA">
+        <span class="selo">Mais completo</span>
+        <h3 class="p-name mono">GESTÃO + IA</h3>
+        <p class="p-for">Tudo do Gestão + a IA atendendo no seu WhatsApp.</p>
+        <p class="p-price"><span class="mono val" data-m="229,90" data-a="191,58" data-total="2.299,00">R$ 229,90</span><small>/mês</small></p>
+        <p class="p-total mono" hidden></p>
+        <ul>
+          <li>Tudo do Gestão</li>
+          <li>IA no WhatsApp que entende texto e áudio</li>
+          <li>Marca no barbeiro certo, sem você tocar no celular</li>
+          <li>Confirmação anti-falta e sinal por PIX</li>
+          <li>Lembretes e lista de espera automática</li>
+          <li>Campanhas: sumidos, aniversário e retorno</li>
+          <li>Relatório semanal no seu WhatsApp</li>
+          <li><span><span class="js-ai">2.000</span> conversas da IA por mês <small class="p-extra">(+<span class="js-pack">1.000</span> por <span class="js-pack-price">R$ 39,90</span>)</small></span></li>
+        </ul>
+        <a class="btn btn-primary" href="#planos" data-cta="gestao_ia">Quero a IA trabalhando</a>
+      </article>
+      <article class="plan rv d2" data-plan="REDE">
+        <h3 class="p-name mono">REDE</h3>
+        <p class="p-for">Para quem tem 2 ou mais unidades.</p>
+        <p class="p-price"><span class="rede-val">−<span class="js-network">20</span>%</span><small>/unidade</small></p>
+        <p class="p-total mono rede-note">em cada unidade a partir da 2ª</p>
+        <ul>
+          <li>Gestão ou Gestão + IA em cada unidade</li>
+          <li>Desconto em cada unidade a partir da segunda</li>
+          <li>Barbeiros ilimitados em todas</li>
+          <li>Implantação e migração feitas por nós</li>
+          <li><span>Painel único da rede <small>(em breve)</small></span></li>
+        </ul>
+        <a class="btn btn-ghost" href="https://www.instagram.com/rogeliofraga.dev/" target="_blank" rel="noopener">Falar sobre a Rede</a>
+      </article>
+    </div>
+    <p class="pricing-note rv"><b><span class="js-trial">14</span> dias grátis</b> · sem fidelidade · no anual você paga 10 meses e leva 12 e a
+    implantação é grátis (no mensal, <span class="js-setup">R$ 197</span> uma vez).</p>
+  </div>
+</section>
 
 <!-- ============ FAQ ============ -->
 <section class="faq" id="faq">
@@ -706,7 +821,7 @@
       <a class="btn btn-primary btn-lg" href="https://www.instagram.com/rogeliofraga.dev/" target="_blank" rel="noopener">Quero uma das 5 vagas</a>
       <a class="btn btn-ghost btn-lg" href="/app" data-panel>Já tenho conta</a>
     </div>
-    <p class="mono tiny">SEM TAXA DE SETUP · SEM FIDELIDADE · CANCELE QUANDO QUISER</p>
+    <p class="mono tiny">BARBEIROS ILIMITADOS · SEM FIDELIDADE · CANCELE QUANDO QUISER</p>
   </div>
 </section>
 
@@ -729,7 +844,9 @@
         <h4>Produto</h4>
         <a href="#ia">A IA no WhatsApp</a>
         <a href="#painel">Painel</a>
+        <a href="#clube">Clube de assinatura</a>
         <a href="#site-pronto">Site próprio</a>
+        <a href="#planos">Planos</a>
         <a href="#teste-gratis">Piloto grátis</a>
       </nav>
       <nav class="foot-col" aria-label="Empresa">
