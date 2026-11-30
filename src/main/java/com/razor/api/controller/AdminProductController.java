@@ -47,6 +47,14 @@ public class AdminProductController {
         return ProductResponse.from(productCatalogService.update(id, req.name(), req.price(), active));
     }
 
+    public record CommissionBody(String mode, java.math.BigDecimal percent) {}
+
+    /** Comissao do produto (V61): % do barbeiro, % proprio ou nao paga. So o dono. */
+    @PutMapping("/{id}/commission")
+    public ProductResponse commission(@PathVariable UUID id, @RequestBody CommissionBody body) {
+        return ProductResponse.from(productCatalogService.setCommission(id, body.mode(), body.percent()));
+    }
+
     /** Desativa (nao apaga): produto ja vendido precisa continuar existindo nos relatorios. */
     @DeleteMapping("/{id}")
     public ProductResponse deactivate(@PathVariable UUID id) {

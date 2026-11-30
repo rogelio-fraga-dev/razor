@@ -22,9 +22,12 @@ interface Draft {
   name: string;
   price: string;
   active: boolean;
+  /** V61: % do barbeiro (padrão), % próprio do produto, ou não paga comissão. */
+  commissionMode: "BARBEIRO" | "PROPRIO" | "NAO";
+  commissionPercent: string;
 }
 
-const EMPTY: Draft = { id: null, name: "", price: "", active: true };
+const EMPTY: Draft = { id: null, name: "", price: "", active: true, commissionMode: "BARBEIRO", commissionPercent: "" };
 
 const TIME_FMT = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
@@ -49,7 +52,11 @@ export function Products() {
   };
   const openEdit = (p: Product) => {
     setFormError(null);
-    setDraft({ id: p.id, name: p.name, price: String(p.price), active: p.active });
+    setDraft({
+      id: p.id, name: p.name, price: String(p.price), active: p.active,
+      commissionMode: p.commissionMode ?? "BARBEIRO",
+      commissionPercent: p.commissionPercent == null ? "" : String(p.commissionPercent).replace(".", ","),
+    });
   };
 
   const save = async () => {
@@ -59,12 +66,24 @@ export function Products() {
       setFormError("O preço do produto deve ser maior que zero.");
       return;
     }
+    const commissionPercent = draft.commissionMode === "PROPRIO" ? Number(draft.commissionPercent.replace(",", ".")) : null;
+    if (commissionPercent != null && !(commissionPercent >= 0 && commissionPercent <= 100)) {
+      setFormError("Informe o % de comissão do produto (0 a 100).");
+      return;
+    }
     setSaving(true);
     setFormError(null);
     const payload = { name: draft.name.trim(), price, active: draft.active };
     try {
-      if (draft.id) await api.put(`/api/admin/products/${draft.id}`, payload);
-      else await api.post("/api/admin/products", payload);
+      const saved = draft.id
+        ? await api.put<Product>(`/api/admin/products/${draft.id}`, payload)
+        : await api.post<Product>("/api/admin/products", payload);
+      const before = data?.find((p) => p.id === draft.id);
+      const changed = !before || before.commissionMode !== draft.commissionMode
+        || (draft.commissionMode === "PROPRIO" && Number(before.commissionPercent) !== commissionPercent);
+      if (changed && saved?.id && (draft.id || draft.commissionMode !== "BARBEIRO")) {
+        await api.put(`/api/admin/products/${saved.id}/commission`, { mode: draft.commissionMode, percent: commissionPercent });
+      }
       toast.success(draft.id ? "Produto atualizado ✓" : `Produto "${payload.name}" criado ✓`);
       setDraft(null);
       reload();
@@ -263,6 +282,32 @@ export function Products() {
               />
             </label>
             </div>
+            <div className="field">
+              <label>Comissão do barbeiro neste produto
+              <select
+                className="input"
+                value={draft.commissionMode}
+                onChange={(e) => setDraft({ ...draft, commissionMode: e.target.value as Draft["commissionMode"] })}
+              >
+                <option value="BARBEIRO">o % de produto de cada barbeiro</option>
+                <option value="PROPRIO">um % só deste produto</option>
+                <option value="NAO">não paga comissão</option>
+              </select>
+            </label>
+            </div>
+            {draft.commissionMode === "PROPRIO" && (
+              <div className="field">
+                <label>% de comissão deste produto
+                <input
+                  className="input"
+                  inputMode="decimal"
+                  value={draft.commissionPercent}
+                  placeholder="ex.: 10"
+                  onChange={(e) => setDraft({ ...draft, commissionPercent: e.target.value })}
+                />
+              </label>
+              </div>
+            )}
             {draft.id && (
               <Switch
                 checked={draft.active}

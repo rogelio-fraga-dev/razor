@@ -57,6 +57,25 @@ t3.small no §8; design no §9; ordem no §10 de `docs/PLANO-PRODUTO-E-COBRANCA.
   de teste no banco local.
 - **Próximo:** passo 2 (comissão do clube + agendar melhor).
 
+**Landing (30/11, noite):** seção **Clube de assinatura** (o que existe + cobrança automática marcada "em breve") e
+**Planos** de volta (Gestão / Gestão + IA / Rede, mensal/anual). O nginx da landing repassa só `GET /api/public/pricing`
+ao backend (mesma origem; sobe sem o backend; sem resposta ficam os valores do HTML).
+
+**Passo 2a ✅ (30/11, noite): regras de comissão (V61).**
+- `commission_rules` por barbearia: clube **TABELA** (padrão = como antes) / **POTE** (X% da receita do clube no período,
+  dividido por valor de tabela ou quantidade) / **FIXO** (R$ por atendimento coberto); o extra do assinante paga o % normal;
+  `deduct_card_fee` desconta a taxa da forma de pagamento (V35, proporcional no pagamento dividido).
+- `products.commission_mode` (BARBEIRO / PROPRIO / NAO) + `commission_percent`; `PUT /api/admin/products/{id}/commission`.
+- Assinante = cliente com `subscription_plan_id` (pelo telefone do agendamento); o que o plano cobre vem do
+  `PlanPricingService.priceFor` (mesma regra da comanda: dia da semana e cota do mês).
+- **Receita do clube para o pote = prevista** (assinantes × preço do plano, proporcional aos dias) até a Central do clube
+  (passo 6) registrar as mensalidades pagas — trocar em `CommissionService.clubRevenue`.
+- Telas: Comissões com colunas Serviços / Clube / Produtos e cartão **Regras de comissão**; Produtos com a comissão do produto.
+- Validado: 1051 testes; na demo, POTE 30% tirou R$ 58 do % e pagou R$ 85,41 de pote ao barbeiro com 2 atendimentos de
+  assinante; FIXO = 15 × atendimentos; taxa (crédito 4,99% / débito 1,99%, temporárias) descontou R$ 36,96 batendo ao centavo.
+  Backup `backups/pre-v61-20261130.dump`.
+- **Próximo:** 2b — agendar melhor (site numa tela só com horários sugeridos; painel mais rápido).
+
 **Respostas do usuário à lista de pendências (30/11):**
 - Chave da OpenAI: pode ficar a mesma do ambiente local.
 - 2FA do console e rota do `inovalayer` no túnel: **já feitos** por ele.

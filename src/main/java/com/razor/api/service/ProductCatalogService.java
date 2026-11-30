@@ -63,6 +63,25 @@ public class ProductCatalogService {
     }
 
     /**
+     * Comissao do produto (V61): BARBEIRO (o % de produto do barbeiro), PROPRIO (o % informado)
+     * ou NAO (nao paga comissao).
+     */
+    public Product setCommission(UUID id, String mode, BigDecimal percent) {
+        String m = mode == null ? "" : mode.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!java.util.Set.of("BARBEIRO", "PROPRIO", "NAO").contains(m)) {
+            throw new IllegalArgumentException("Escolha: % do barbeiro, % próprio ou não paga comissão.");
+        }
+        if ("PROPRIO".equals(m) && (percent == null || percent.signum() < 0 || percent.compareTo(new BigDecimal("100")) > 0)) {
+            throw new IllegalArgumentException("Informe o % de comissão do produto (0 a 100).");
+        }
+        Product product = productRepository.findByIdAndBarbershopId(id, TenantContext.getCurrent())
+                .orElseThrow(() -> new NotFoundException("Produto nao encontrado."));
+        product.setCommissionMode(m);
+        product.setCommissionPercent("PROPRIO".equals(m) ? percent.setScale(2, java.math.RoundingMode.HALF_UP) : null);
+        return productRepository.save(product);
+    }
+
+    /**
      * Desativa em vez de apagar: produto ja vendido precisa continuar existindo para os
      * relatorios e comandas antigas nao perderem a referencia.
      */

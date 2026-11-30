@@ -58,6 +58,17 @@ public class Product {
     @Column(name = "min_stock", nullable = false)
     private Integer minStock = 0;
 
+    /**
+     * Comissao deste produto (V61): BARBEIRO = o % de produto do barbeiro (como antes),
+     * PROPRIO = {@link #commissionPercent}, NAO = nao paga comissao.
+     */
+    @Builder.Default
+    @Column(name = "commission_mode", nullable = false, length = 10)
+    private String commissionMode = "BARBEIRO";
+
+    @Column(name = "commission_percent", precision = 5, scale = 2)
+    private BigDecimal commissionPercent;
+
     /** True quando o produto e controlado e o saldo caiu no nivel de reposicao. */
     public boolean isLowStock() {
         return trackStock && minStock > 0 && stockQuantity <= minStock;

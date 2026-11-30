@@ -6,6 +6,7 @@ import { SkeletonRows } from "../components/Skeleton";
 import { useApi } from "../lib/useApi";
 import { api } from "../api/client";
 import type { CommissionReport, Professional } from "../api/types";
+import { CommissionRulesCard } from "../components/CommissionRulesCard";
 import { Avatar } from "../components/Avatar";
 import { dateBr, money, percent, todayIso } from "../lib/format";
 import { addDays, weekStart } from "../lib/agenda";
@@ -144,12 +145,13 @@ export function Commissions() {
                 <tr>
                   <th>Barbeiro</th>
                   <th>Atendimentos</th>
-                  <th>Serviços</th>
-                  <th>
+                  <th>Faturado</th>
+                  <th className="right">Serviços</th>
+                  <th className="right">Clube</th>
+                  <th className="right">
                     Produtos
                     <Hint term="comissaoProduto" label="comissão por produto" />
                   </th>
-                  <th>Taxa</th>
                   <th className="right">Comissão</th>
                 </tr>
               </thead>
@@ -162,27 +164,24 @@ export function Commissions() {
                         {c.professionalName}
                       </span>
                     </td>
-                    <td data-label="Atendimentos">{c.atendimentos}</td>
-                    <td data-label="Serviços" className="num">{money(c.faturamento)}</td>
-                    <td data-label="Produtos">
-                      {c.produtos > 0 ? (
-                        <>
-                          {money(c.faturamentoProdutos)}
-                          <span className="faint" style={{ fontSize: 12 }}> · {c.produtos} un.</span>
-                        </>
-                      ) : (
-                        <span className="faint">—</span>
-                      )}
+                    <td data-label="Atendimentos">
+                      {c.atendimentos}
+                      {c.atendimentosClube > 0 && <span className="faint" style={{ fontSize: 12 }}> · {c.atendimentosClube} do clube</span>}
                     </td>
-                    <td data-label="Taxa" className="muted">
-                      {percent(c.commissionPercent)}
-                      {c.produtos > 0 && c.productCommissionPercent !== c.commissionPercent && (
-                        <span className="faint" style={{ fontSize: 12 }}>
-                          {" "}· produtos {percent(c.productCommissionPercent)}
-                        </span>
-                      )}
+                    <td data-label="Faturado" className="num">
+                      {money(c.faturamento + c.faturamentoProdutos)}
+                      <div className="faint" style={{ fontSize: 12 }}>
+                        {percent(c.commissionPercent)}
+                        {c.produtos > 0 && <> · {c.produtos} produto{c.produtos === 1 ? "" : "s"}</>}
+                      </div>
                     </td>
-                    <td data-label="Comissão" className="num" style={{ fontWeight: 600 }}>{money(c.comissao)}</td>
+                    <td data-label="Serviços" className="num right">{money(c.comissaoServicos)}</td>
+                    <td data-label="Clube" className="num right">{c.comissaoClube > 0 ? money(c.comissaoClube) : <span className="faint">—</span>}</td>
+                    <td data-label="Produtos" className="num right">{c.produtos > 0 ? money(c.comissaoProdutos) : <span className="faint">—</span>}</td>
+                    <td data-label="Comissão" className="num right" style={{ fontWeight: 600 }}>
+                      {money(c.comissao)}
+                      {c.taxasDescontadas > 0 && <div className="faint" style={{ fontSize: 12, fontWeight: 400 }}>−{money(c.taxasDescontadas)} de taxa</div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -190,6 +189,8 @@ export function Commissions() {
           </div>
         )}
       </div>
+
+      <CommissionRulesCard onSaved={reload} />
     </Layout>
   );
 }

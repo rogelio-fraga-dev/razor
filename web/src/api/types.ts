@@ -294,6 +294,22 @@ export interface CommissionItem {
   produtos: number;
   faturamentoProdutos: number;
   comissao: number;
+  /** V61: partes da comissão. Serviços inclui o extra do assinante; clube = pote ou fixo. */
+  atendimentosClube: number;
+  comissaoServicos: number;
+  comissaoClube: number;
+  comissaoProdutos: number;
+  /** Quanto a taxa da maquininha tirou da comissão (só com a regra ligada). */
+  taxasDescontadas: number;
+}
+
+/** Regras de comissão da barbearia (V61). */
+export interface CommissionRules {
+  clubMode: "TABELA" | "POTE" | "FIXO";
+  potPercent: number;
+  potSplit: "QUANTIDADE" | "VALOR";
+  fixedAmount: number;
+  deductCardFee: boolean;
 }
 
 export interface CommissionReport {
@@ -378,6 +394,9 @@ export interface Product {
   stockQuantity: number;
   minStock: number;
   lowStock: boolean;
+  /** V61: comissão deste produto. */
+  commissionMode?: "BARBEIRO" | "PROPRIO" | "NAO";
+  commissionPercent?: number | null;
 }
 
 export type StockMovementType = "ENTRADA" | "SAIDA" | "AJUSTE";

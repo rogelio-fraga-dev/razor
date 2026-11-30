@@ -19,12 +19,19 @@ public record CommissionReportResponse(LocalDate date, List<Item> items, BigDeci
             BigDecimal productCommissionPercent,
             int produtos,
             BigDecimal faturamentoProdutos,
-            BigDecimal comissao) {
+            BigDecimal comissao,
+            int atendimentosClube,
+            BigDecimal comissaoServicos,
+            BigDecimal comissaoClube,
+            BigDecimal comissaoProdutos,
+            BigDecimal taxasDescontadas) {
 
+        /** As quatro partes (V61): servicos · clube · produtos, e a taxa que saiu da base. */
         public static Item from(ProfessionalCommission c) {
             return new Item(c.professionalId(), c.professionalName(), c.commissionPercent(),
                     c.atendimentos(), c.faturamento(), c.productCommissionPercent(),
-                    c.produtos(), c.faturamentoProdutos(), c.comissao());
+                    c.produtos(), c.faturamentoProdutos(), c.comissao(), c.atendimentosClube(),
+                    c.comissaoServicos(), c.comissaoClube(), c.comissaoProdutos(), c.taxasDescontadas());
         }
     }
 
