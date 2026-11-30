@@ -1,6 +1,6 @@
 # Piloto na AWS — estrutura montada (25/11/2026)
 
-Estado (25/11, 23h45): **LIGADA por ordem do usuário, até ele mandar desligar.** Túnel da Cloudflare
+Estado (30/11, 17h): **DESLIGADA por ordem do usuário** (backup razor-20261130-165954.dump antes). Antes: ligada de 25/11 a 30/11. Túnel da Cloudflare
 (`razor-teste`) instalado e funcionando: landing em `razor.<seu-domínio>`, painel em `app-razor.<seu-domínio>`,
 ambos com HTTPS. Ainda sem barbearias cadastradas e com a chave da OpenAI local.
 

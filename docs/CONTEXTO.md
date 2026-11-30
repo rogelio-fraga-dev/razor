@@ -3,11 +3,50 @@
 Arquivo para retomar o trabalho de onde parou (também numa sessão nova do Claude Code).
 Plano detalhado: `docs/MVP-PILOTO.md` · Visão de produto e histórico: `docs/ROADMAP.md`.
 
-_Última atualização: 2026-11-25 — Parte 6 (upgrade visual + vídeos) em andamento no branch `parte-6-visual`_
+_Última atualização: 2026-11-30 — piloto pausado; plano de débitos, planos do Razor, área do cliente e cobrança em `docs/PLANO-PRODUTO-E-COBRANCA.md`_
 
 ---
 
+## SESSÃO DE 30/11 — onde paramos (comece por aqui)
+
+**Plano novo:** `docs/PLANO-PRODUTO-E-COBRANCA.md` (débitos conferidos no código, melhorias, pesquisa de
+concorrentes sobre dinheiro, planos por unidade, área do cliente, como testar a cobrança no sandbox do Asaas).
+
+**Feito em 30/11:**
+- Servidor do piloto **DESLIGADO** (backup `razor-20261130-165954.dump` antes). Conta de teste do primeiro
+  prospect intacta no banco (ele não usou). Piloto **sem data** — só religar quando o usuário mandar.
+- Landing e tela de cadastro: "resultado dia 02/12" → "data anunciada em breve".
+- Etiqueta de custo `projeto` na AWS: já estava ativa desde 26/11.
+- 28 worktrees já mesclados removidos (5,2 → 1,6 GB). Ficaram `parte-6-visual` e `agent-aef9…` (arquivos
+  fora do git). Branches locais `parte-3b` e `parte-6b-pente-fino` ficaram (o classificador bloqueou apagar).
+- Débitos que **já estavam resolvidos**: login em cookie httpOnly (não localStorage), limite de requisições
+  na API geral, `AgendaService` com 150 linhas. Páginas legais: só falta `[CNPJ]`.
+
+**Respostas do usuário à lista de pendências (30/11):**
+- Chave da OpenAI: pode ficar a mesma do ambiente local.
+- 2FA do console e rota do `inovalayer` no túnel: **já feitos** por ele.
+- Reels: o áudio vai ser regravado. 5 barbearias e grupo de suporte: em aberto.
+- Piloto (acompanhar, congelar, preço de fundador, encerramento, servidor, conta de teste): tudo pendente.
+  Quer **só a landing no ar**, se der.
+- Fase 1.1 (conta do cliente, agendar melhor, Asaas, migração, comissão): tudo pendente.
+- Quer fazer **todos os débitos técnicos**, os **planos por unidade** (Gestão / Gestão + IA / Rede) como modelo
+  normal do Razor com o sistema sabendo quem é pagante, a **área do cliente** (perfil, agendamentos, cancelar
+  plano) e a cobrança da assinatura do Razor e das barbearias.
+
+**Próximo (aguardando resposta):**
+1. ✋ Landing grátis no GitHub Pages ou Cloudflare Pages (ele troca o apontamento de `razor.` na Cloudflare)?
+2. ✋ Histórico do git com nomes reais: reescrever (`git filter-repo` + push forçado) ou repositório privado?
+3. ✋ Preços finais dos planos. ✋ Contas no sandbox do Asaas (Razor + 2 barbearias de teste).
+4. Débitos sem dependência, na ordem proposta: Vite 6+ → painel em partes (lazy) → Testcontainers no Docker 29
+   → `docs/SEGREDOS.md` → Playwright E2E. ✋ Assinatura de commits (chave dele no GitHub).
+5. Depois: base do Asaas → assinatura do Razor (situação TESTE/ATIVA/ATRASADA/SÓ LEITURA/SUSPENSA, "Meu plano",
+   console) → conta Asaas da barbearia → clube → área do cliente → importação → comissão do clube.
+
 ## PRÓXIMO: versão 1.0 em 30/11/2026 — plano em `docs/PLANO-V1.md`
+
+**30/11 — servidor do piloto DESLIGADO por ordem do usuário** (`razor-piloto` parado; backup
+`razor-20261130-165954.dump` no bucket antes de parar). O primeiro prospect não usou a conta de teste;
+a conta segue no banco, intacta. Só religar quando o usuário mandar. Parado custa ~US$ 1,60/mês (disco).
 
 **Sessão de 26/11 (fim do dia) — onde paramos:**
 - No servidor do piloto: a barbearia de exemplo da instalação (V4, id 0000…0001) foi **apagada** (backup
@@ -52,7 +91,7 @@ com controle total, versão/Sobre/Novidades) no plano.
 
 ## FOCO ATUAL (25/11, noite): piloto MONTADO e DESLIGADO + pente fino do bot
 
-- **AWS montada; LIGADA desde 25/11 23h30 por ordem do usuário ("pode deixar aberto até eu falar pra desligar").**
+- **AWS montada; ficou ligada de 25/11 23h30 até 30/11 17h; DESLIGADA em 30/11 por ordem do usuário.**
   Túnel Cloudflare `razor-teste` ok (landing `razor.`, painel `app-razor.`, HTTPS). Antes: montada e parada. Detalhes, custos e o
   que falta para abrir em `docs/PILOTO-AWS.md`. Servidor `razor-piloto` (c7i-flex.large), sem porta de
   entrada, backup diário no S3 testado. **Só ligar com "pode abrir o piloto".** Falta ✋ o token do túnel

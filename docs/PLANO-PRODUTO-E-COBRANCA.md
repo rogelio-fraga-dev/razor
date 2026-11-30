@@ -1,0 +1,211 @@
+# Plano: débitos, melhorias, planos do Razor, área do cliente e cobrança (30/11/2026)
+
+Organizado em 30/11. O piloto está **pausado** (servidor desligado, data a definir). Este documento junta o
+que vem agora: débitos técnicos, melhorias, os **planos por unidade** como modelo normal do Razor, a **área do
+cliente** e as duas cobranças (a **assinatura do Razor** e o **dinheiro das barbearias**), com a pesquisa de
+como os concorrentes fazem.
+
+✋ = depende do dono do Razor.
+
+---
+
+## 1. Débitos técnicos — situação real (conferida no código em 30/11)
+
+| # | Débito | Situação | O que fazer |
+|---|---|---|---|
+| 1 | Testes de navegador (Playwright E2E) | ❌ não existe | Suite mínima: login (dono/recepção/barbeiro), agenda (criar, mover, fechar comanda), cadastro por convite, site público e agendar, console. Roda no CI contra o Docker. |
+| 2 | Vite 5 → 6+ (`npm audit`) | ❌ Vite 5.4 | Atualizar Vite e plugin React, conferir build e dev. Só afeta o ambiente de desenvolvimento. |
+| 3 | Painel com mais de 500 kB | ❌ | Carregar telas sob demanda (`React.lazy` por rota), separar bibliotecas pesadas (gráficos, QR). |
+| 4 | Testes de integração (Testcontainers) não rodam aqui | ❌ (Docker 29) | Atualizar Testcontainers (a versão nova fala com o Docker 29) ou apontar `DOCKER_HOST`; os 6 ITs voltam a rodar. |
+| 5 | Login no `localStorage` | ✅ **já resolvido** | O painel usa cookie `httpOnly` + CSRF; as chaves antigas são apagadas no boot. |
+| 6 | Limite de requisições só no login | ✅ **já resolvido** | Existe `ApiRateLimiter` + `RateLimitFilter` para a API geral, além do login, cadastro, agendamento público e console. |
+| 7 | Rotação de segredos sem documento | ❌ | Escrever `docs/SEGREDOS.md`: lista de cada segredo, onde mora, como trocar, o que quebra ao trocar (ex.: `RAZOR_SECRETS_KEY` não pode ser trocada sem recifrar) e o roteiro de "vazou, e agora?". |
+| 8 | Commits sem assinatura | ❌ | ✋ Criar uma chave (SSH ou GPG), cadastrar no GitHub e ligar `commit.gpgsign`. |
+| 9 | `AgendaService` com mais de 800 linhas | ✅ **já resolvido** (150 linhas) | O maior agora é `CustomerConversationService` (1.128 linhas): dividir quando mexermos no bot. |
+| 10 | Worktrees antigos (5,2 GB) | ✅ **feito em 30/11** | 28 removidos (todos já no master). Ficaram 2 com arquivos fora do git (`parte-6-visual` e um com `marketing/`). |
+| 11 | Nomes reais no histórico do git (repositório público) | ⚠️ | ✋ Reescrever o histórico (`git filter-repo`) e forçar o push, **ou** deixar o repositório privado. Ver seção 7. |
+| 12 | `[ENTRE COLCHETES]` nas páginas legais | ✅ quase | Só falta `[CNPJ]` (termos, privacidade, cancelamento) — preencher quando houver CNPJ. |
+
+---
+
+## 2. Melhorias possíveis agora (sem depender de ninguém)
+
+**Robustez**
+- Alertas de erro do servidor no console já existem; falta **aviso por e-mail/WhatsApp para o dono do Razor**
+  quando o backup diário falhar ou o servidor cair.
+- Teste de restauração do backup automático uma vez por mês (hoje foi testado uma vez).
+- `CustomerConversationService` (1.128 linhas) e `OpenAIService` (761): dividir em partes menores.
+
+**Dia a dia da barbearia**
+- Marcar mais rápido no painel: buscar cliente, sugerir horário livre, repetir o último serviço.
+- Agendar pelo site em uma tela só, com os próximos horários livres sugeridos.
+- Gasto de IA **por barbearia e por mês** no console (base para a cota dos planos).
+- Origem do cliente: link por campanha (`?origem=`), "como nos conheceu?" no bot, painel "De onde vêm os clientes".
+
+**Venda**
+- Landing no ar mesmo com o servidor desligado (seção 7, decisão ✋).
+- Página de planos nova (Gestão / Gestão + IA / Rede) — escondida até o lançamento.
+
+---
+
+## 3. Como os concorrentes cuidam do dinheiro (pesquisa de 30/11)
+
+### 3.1 O dinheiro DELES (como cobram a mensalidade do sistema)
+
+| Sistema | Como cobra | Preço publicado |
+|---|---|---|
+| AppBarber | Por faixa de profissionais; mensal, semestral (−15%) e anual (−30%); 30 dias grátis | R$ 79,90 (1) · R$ 109,90 (2–5) · R$ 164,50 (6–15) · R$ 219,90 (15+) |
+| Trinks | Por número de profissionais, mensal ou anual; 5 dias grátis | ~R$ 110/mês (1–2), R$ 76 no anual; 3+ sob consulta |
+| Avec | Por faixa de profissionais, mensal ou anual | R$ 99,90 (até 2) · R$ 163,90 (até 5) mensal |
+| Belasis | Plano fixo (Lite / Pro), −20% no anual | R$ 99 · R$ 189 |
+| BestBarbers | Base + módulos à parte (clube, nota fiscal, totem, IA no WhatsApp) | a partir de R$ 299/mês |
+| CashBarber | Mensalidade recorrente; **não pagou = acesso suspenso ou cancelado** | (não publicado) |
+| Booksy / Fresha (fora do Brasil) | Por profissional (US$ 20–30 o primeiro, ~US$ 15–20 cada adicional) + comissão sobre cliente novo do marketplace (20–30%) | — |
+
+O que se repete: **teste grátis**, **desconto no anual**, preço que cresce com o tamanho (profissionais), e
+**suspensão do acesso** quando não paga. Ninguém cobra por unidade com barbeiros ilimitados — isso é um
+diferencial do Razor para barbearias com equipe grande.
+
+### 3.2 O dinheiro DOS OUTROS (o que a barbearia recebe dos clientes)
+
+Três modelos no mercado:
+
+1. **Gateway próprio / parceiro financeiro (CashBarber, Avec):** o sistema tem um parceiro (DOM Pagamentos,
+   Celcoin; a Avec tem a Avec Pay e a "Avec Conta"). A barbearia abre conta nesse parceiro (KYC feito por ele),
+   o sistema cobra taxa por transação (**CashBarber: 3,99% + R$ 1,99 no cartão; 1,99% + R$ 1,99 no Pix**) e,
+   pelos termos, pode **reter e compensar** recebíveis da barbearia para cobrir taxas, estornos e chargebacks.
+   É o que "prende": a barbearia não configura nada e o sistema sabe quem pagou. O sistema ganha na taxa.
+2. **Integração com gateway de mercado (BestBarbers → Asaas):** cobra o assinante no cartão (e Pix/boleto),
+   importa a planilha com o vencimento de cada assinante e o assinante **cadastra o cartão no primeiro acesso
+   ao app** — exatamente o fluxo que decidimos.
+3. **Split na maquininha (Trinks com Stone/"Belezinha", Avec Pay):** a maquininha divide o valor entre a
+   barbearia e o barbeiro na hora da venda (o barbeiro precisa de conta no parceiro). A taxa da operadora é
+   repassada ao profissional por regra (proporcional à comissão, tudo dele, metade ou personalizada).
+
+**Clube recorrente na Trinks:** cobrança mensal no cartão (planos mensal, trimestral, anual); para trocar o
+cartão, encerra no fim do ciclo e cria outra assinatura; acompanha a taxa de atrasados/suspensos.
+
+### 3.3 O que isso significa para o Razor
+
+- **Agora (sem CNPJ do Razor):** modelo 2 — cada barbearia com **conta Asaas própria**, ligada por chave de API
+  (decidido em 26/11, `docs/RECORRENCIA-ASAAS.md`). O dinheiro nunca passa pelo Razor.
+- **Depois (com CNPJ e histórico no Asaas):** caminhar para o modelo 1 com **subcontas Asaas criadas pelo
+  Razor** + split (o Razor pode ficar com uma pequena taxa por transação, como a CashBarber). Atenção: o modelo
+  de subcontas exige que o Asaas apareça como instituição de pagamento (Resolução Conjunta nº 16), as contas
+  novas passam por avaliação, e **o split vem bloqueado por padrão** até o Asaas liberar.
+- **Taxa da maquininha na comissão:** o Razor já tem no plano (opcional, por forma de pagamento). Vale copiar
+  as 4 regras de repasse que o mercado usa: proporcional à comissão, tudo do barbeiro, metade, personalizado.
+- **Não reter dinheiro da barbearia** (diferente da CashBarber): é um argumento de venda e evita virar
+  intermediador de pagamento sem autorização.
+
+---
+
+## 4. Planos do Razor (modelo normal) e "quem é pagante"
+
+**Planos** (proposta de 26/11, preços a validar ✋):
+
+| Plano | O que libera | Preço sugerido |
+|---|---|---|
+| **Gestão** | agenda, comanda, caixa, comissões, clientes, clube e cobrança recorrente, site, caderninho do barbeiro | R$ 99–119 por unidade/mês |
+| **Gestão + IA** | tudo + bot no WhatsApp, com cota de conversas/mês e pacote extra | R$ 219–249 por unidade/mês |
+| **Rede** (2+ unidades) | o plano escolhido em cada unidade + painel da rede, login único, clube que vale em todas | −20% da 2ª unidade em diante |
+
+Barbeiros ilimitados em todos. Anual com desconto (o mercado usa 15–30%).
+
+**O que o sistema precisa saber de cada barbearia** (substitui o `signup_plan` solto de hoje):
+- `plano` (GESTAO / GESTAO_IA / PILOTO / CORTESIA) e `ciclo` (mensal / anual);
+- `situacao_da_assinatura`: **TESTE → ATIVA → ATRASADA → SÓ LEITURA → SUSPENSA → CANCELADA**;
+- data do teste, próxima cobrança, último pagamento, id do cliente/assinatura no Asaas do Razor;
+- cota de IA do mês e quanto já usou.
+
+**Régua quando não paga** (o mercado suspende; o Razor faz em degraus para não parar a barbearia de repente):
+- D−3: aviso no painel e no WhatsApp do dono ("sua mensalidade vence dia X").
+- D0 não pagou: faixa amarela + link de pagamento.
+- D+5: **ATRASADA** — faixa vermelha, bot e agenda seguem funcionando.
+- D+10: **SÓ LEITURA** — vê tudo e exporta os dados, mas não cria agendamento novo; o bot responde e encaminha
+  para a barbearia ("estamos sem agenda online no momento").
+- D+30: **SUSPENSA**. Os dados ficam guardados 90 dias (LGPD: depois apaga ou devolve, como diz o termo).
+- Pagou → volta para ATIVA na hora (webhook).
+
+**Onde isso aparece:** Configurações → "Meu plano" (plano, próxima cobrança, trocar de plano, cartão, notas,
+cancelar), faixa no topo do painel, e no console: lista de barbearias com situação, MRR, atrasadas, cancelamentos.
+
+**Liberar por plano** (`PlanFeatures` já existe e só conhece o PILOTO): trocar a lista fixa por uma tabela
+plano → funções (IA, clube, pacotes, fidelidade, rede, cota).
+
+---
+
+## 5. Área do cliente (o cliente da barbearia)
+
+Conta **por barbearia**, entrar com celular → **código de 6 dígitos no WhatsApp** → criar senha (detalhado em
+`docs/PLANO-V1.md`, seção 1.1).
+
+O que o cliente vê e faz:
+- **Perfil:** nome, celular, aniversário, preferências (barbeiro de costume, observações), foto opcional;
+  apagar a conta (LGPD).
+- **Agendamentos:** próximos (remarcar, cancelar dentro da regra da barbearia), histórico com valor e barbeiro.
+- **Clube:** plano atual, benefícios usados no mês, próxima cobrança, **trocar o cartão**, mudar de plano,
+  **cancelar o plano** (benefício vale até o fim do mês pago; motivo opcional) e reativar.
+- **Pacotes:** saldo de cortes.
+- **Pagamentos:** mensalidades pagas/pendentes, link para pagar a atrasada.
+- Segurança: código vale 5 min, limite de tentativas e envios, sessão separada do painel, log.
+
+---
+
+## 6. Cobrança: como vamos construir e TESTAR sem dinheiro de verdade
+
+São duas cobranças diferentes, no mesmo gateway (Asaas), em contas diferentes:
+
+| | Assinatura do Razor | Clube das barbearias |
+|---|---|---|
+| Quem paga | a barbearia | o cliente da barbearia |
+| Conta que recebe | conta Asaas **do Razor** (CPF agora; CNPJ depois para nota e PIX Automático) | conta Asaas **da barbearia** (CNPJ dela) |
+| Como o Razor fala com o Asaas | uma chave, a do Razor | uma chave por barbearia, guardada cifrada |
+
+**Ambiente de teste (sandbox do Asaas):**
+1. ✋ Criar **contas de sandbox** em `sandbox.asaas.com` (grátis, sem documentos): uma "Razor" e duas
+   "barbearias de teste". Cada uma gera a sua chave de API de teste.
+2. O backend ganha `ASAAS_ENV=sandbox|production`: em sandbox usa `api-sandbox.asaas.com` e recusa chaves de produção
+   (e vice-versa). As chaves ficam só no `.env` local, fora do git.
+3. **Webhook no local:** o Asaas precisa alcançar o backend. Usar um túnel temporário só para testes (o
+   Cloudflare Tunnel que já existe, com um hostname de teste) e um token no cabeçalho do webhook.
+4. **Cartões de teste** do sandbox (aprovado, recusado) e, no painel do sandbox, o botão de "confirmar
+   pagamento" para Pix/boleto. Assim se testa: assinatura nova, cobrança recusada → régua de atraso, baixa
+   manual, troca de cartão, cancelamento.
+5. **Tempo:** a régua (D+5, D+10…) roda por um agendador; nos testes, um "relógio" injetável deixa simular
+   "daqui a 10 dias" sem esperar.
+6. **Testes automáticos** sem internet: um servidor falso do Asaas (WireMock) para o CI; o sandbox de verdade
+   só nos testes manuais.
+7. Fim: o teste de **R$ 5 real** em produção, com estorno, antes do primeiro cliente.
+
+**Ordem sugerida de construção:**
+1. Base do Asaas (cliente HTTP, sandbox/produção, webhook com token, eventos registrados e idempotentes).
+2. **Assinatura do Razor** (planos, situação, régua, "Meu plano", console) — é mais simples (uma conta só) e
+   já valida toda a base.
+3. Ligação da conta da barbearia (chave cifrada, conferência, webhook automático).
+4. Clube recorrente + Central do clube + baixa manual.
+5. Área do cliente (login por código, agendamentos, clube, trocar cartão, cancelar).
+6. Importação da planilha + "falta reativar" + pop-up único.
+7. Comissão do clube (pote) e taxa da maquininha na comissão.
+
+---
+
+## 7. Decisões pendentes ✋
+
+1. **Landing no ar sem servidor:** publicar a pasta `site/` (estática) de graça no GitHub Pages ou no
+   Cloudflare Pages e apontar `razor.<domínio>` para lá; ou religar só o servidor (custa o mesmo que ligado).
+2. **Histórico do git com nomes reais:** reescrever e forçar o push, ou tornar o repositório privado.
+3. **Assinatura de commits:** criar a chave e cadastrar no GitHub.
+4. **Preços finais** dos planos e do anual.
+5. Contas de **sandbox do Asaas** (Razor + 2 barbearias de teste).
+6. CNPJ (necessário para nota fiscal ao primeiro cliente e para o PIX Automático na conta do Razor).
+
+## Fontes da pesquisa (30/11)
+- CashBarber — termos de uso: https://sistemacashbarber.com.br/termos-de-uso
+- AppBarber — planos e preços: https://appbarber-appbeleza.zendesk.com/hc/pt-br/articles/360001701331-Planos-e-Pre%C3%A7os-do-Sistema
+- Trinks — clube de assinaturas: https://ajuda.trinks.com/clube-de-assinaturass · desconto da operadora: https://ajuda.trinks.com/configurar-desconto-da-operadora · barbearias: https://negocios.trinks.com/negocios/barbearias/
+- Avec — planos: https://negocios.avec.app/avec-planos · split: https://negocios.avec.app/split-de-pagamentos-para-salao-e-clinica
+- Belasis — preços: https://www.belasis.com.br/en/precos
+- BestBarbers — clube: https://www.bestbarbers.app/clube-de-assinaturas · sistema: https://www.bestbarbers.app/sistema-para-barbearia
+- Asaas — subcontas: https://docs.asaas.com/docs/creating-subaccounts · split: https://docs.asaas.com/docs/split-de-pagamentos
+- Booksy × Fresha: https://pabau.com/blog/fresha-vs-booksy/ · https://twizzlo.com/articles/fresha-vs-booksy/

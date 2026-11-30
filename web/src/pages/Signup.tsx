@@ -124,7 +124,7 @@ export function Signup() {
               <h2>Cadastro por convite</h2>
               <p className="muted">
                 Estamos escolhendo as 5 barbearias do piloto grátis. Para participar, assista ao vídeo no Instagram,
-                comente <b>EU QUERO</b> e siga o perfil. <b>O resultado sai dia 02/12.</b>
+                comente <b>EU QUERO</b> e siga o perfil. <b>A data de início será anunciada em breve.</b>
               </p>
               <a className="btn btn-primary su-submit" href={INSTAGRAM} target="_blank" rel="noreferrer">Ver o vídeo no Instagram</a>
               <p className="muted su-foot">Já tem conta? <Link to="/login">Entrar</Link></p>
