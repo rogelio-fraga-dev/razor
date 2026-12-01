@@ -1506,21 +1506,62 @@ Detalhe item a item em `docs/MVP-PILOTO.md`; contexto de retomada em `docs/CONTE
       conversas com filtros e trilha LGPD, métricas e caixa. 1015 testes.
 - [x] **Parte 3c — acesso ao console** ✅ (23/11, V56): QR code, chave estável, carência de 7 dias, aba
       Segurança, códigos de recuperação, sessões com inatividade, aparelho lembrado.
-- [ ] **Piloto na AWS** ← próximo, quando o usuário mandar montar: 1 semana, 2–3 barbearias, `razor.<domínio>` via Cloudflare Tunnel,
-      t3.small só do Razor, montado e **desligado até o "pode abrir"**. Plano em `docs/MVP-PILOTO.md`.
+- [x] **Piloto na AWS montado** (25/11): `razor.<domínio>` via Cloudflare Tunnel, deploy automático depois dos testes no
+      master. **Desligado** desde 30/11 (piloto pausado, sem data); só liga com ordem do dono. Ver `docs/PILOTO-AWS.md`.
+- [x] **Versão 1.0.0** (26/11): plano piloto, cadastro por convite, feedback obrigatório no teste, console com controle
+      total, "entrar como a barbearia" (só leitura), menu do botão direito na agenda. Ver `docs/PLANO-V1.md`.
+- [x] **Parte 6 — upgrade visual e vídeos** (25/11): dados demo, vídeo do professor e Reels (áudio do Reels será regravado).
 - [ ] **Pré-lançamento** (depois do piloto): jurídico/LGPD, CNPJ, marca e registro de software no INPI,
       domínio, cobrança, decisão sobre o WhatsApp oficial.
 - [ ] **Parte 8 — Onda 2**: área do cliente (V52), metas/ranking (V53), multiunidade (V54).
-- [ ] Débito: testes E2E com Playwright.
-- [ ] Partes 7–9 (WhatsApp oficial, onda 2, salões/estética) e **Parte 6 — vídeos por último** (Reels + tutoriais de configuração do site e da IA para landing, Ajuda e primeiro acesso).
+- [ ] Débito: testes E2E com Playwright (passo 4 do plano de 30/11).
+- [ ] Partes 7–9 (WhatsApp oficial, onda 2, salões/estética) — só quando o dono mandar.
 - [ ] Legal: preencher campos e revisar com advogado. Domínio: trocar URLs do og:image/canonical.
 - [ ] Decisões: cobrança (o fim do teste hoje não bloqueia nada), pagamentos, NFS-e, domínio/deploy.
 - [ ] Débito: `npm audit` (esbuild/vite, só dev → vite 6+); ITs com Testcontainers não rodam
-      nesta máquina (Docker 29); chunk do painel > 500 kB (code-split).
+      nesta máquina (Docker 29); chunk do painel > 500 kB (code-split). → passo 4 do plano de 30/11.
 
 ---
 
-_Última atualização: 2026-11-19 (Partes 1, 2 e 5 do piloto: V46, V48, V49 · 957 testes) · antes: 2026-11-17 (V36: limite de agendamentos por cliente, tags e status de cliente,
+### 💳 Planos, comissão do clube, agenda e cobrança *(V57–V61 — 2026-11-26 a 2026-11-30)*
+
+Plano completo e ordem de trabalho em `docs/PLANO-PRODUTO-E-COBRANCA.md` (§10); retomada em `docs/CONTEXTO.md`;
+conteúdo digital (vídeos, tutoriais) em `docs/CONTEUDO-DIGITAL.md`.
+
+**Modelo comercial decidido (30/11):** planos **por unidade** — Gestão, Gestão + IA e Rede (opção **B**), mensal ou
+anual ("pague 10, leve 12"), sem fidelidade. Quem assina pelo site paga o preço do site; preço combinado "por fora" fica
+registrado por barbearia no console. Gateway: **Asaas** (sandbox criado; chave só no `.env`). Dinheiro do cliente da
+barbearia (clube, sinal, pacotes) cai **sempre na conta da própria barbearia**; o Razor não recebe, não guarda e não repassa.
+
+- [x] **V57–V58** (26/11): feedback do teste grátis; plano PILOTO (sem fidelidade, clube e pacotes) e suspensão de barbearia.
+- [x] **Passo 1 — Tabela de preços no console (V59–V60)** ✅: `plan_catalog` (GESTAO, GESTAO_IA, PILOTO, CORTESIA),
+      `pricing_settings` (pacote de IA, desconto de rede, teste, implantação), **preço combinado por barbearia**
+      (`shop_price_agreements`: fixo, % ou R$ de desconto, com prazo) e **link de oferta** (`/cadastro?oferta=`, token
+      com hash, uso único). Aba **Planos** no console; toda mudança pede 2FA e entra na trilha ("de → para").
+      Plano GESTÃO não liga o bot de IA. `GET /api/public/pricing` alimenta a landing.
+- [x] **Landing** (30/11): seção do **clube de assinatura** (cobrança automática "em breve"), **Planos** com mensal/anual
+      sempre visível, cabe em notebook (1280×720, 1366×768, zoom 125%); termos: teste grátis só para convidados do piloto
+      e cláusula de pagamentos na conta da barbearia.
+- [x] **Passo 2a — Regras de comissão (V61)** ✅: atendimento coberto pelo clube paga **como avulso**, por **pote do clube**
+      (X% da receita do clube, dividido por valor ou quantidade) ou **valor fixo**; extra do assinante paga o % normal;
+      comissão por produto (do barbeiro, própria ou não paga); desconto opcional da **taxa da maquininha**. Receita do
+      pote = prevista até a Central do clube (passo 6) registrar o que foi pago.
+- [x] **Passo 2b — Agendar melhor** ✅: site mostra os **próximos horários livres** (manhã, tarde e noite de cada dia) logo
+      depois do serviço — um toque e vai para "Seus dados"; no painel, **horários livres do barbeiro** como botões (dia
+      cheio → próximos livres), **Repetir** o último serviço do cliente e aviso de **horário já marcado**. 1061 testes.
+- [ ] **2c** — aceite dos termos no cadastro (rolar até o fim, gravar versão/data/IP/navegador, reaceite quando mudar).
+- [ ] **3** — design: console (visão geral, ações em massa, níveis de desligamento por barbearia) e atalhos do painel.
+- [ ] **4** — débitos: Vite 6+, painel em partes, Testcontainers, `docs/SEGREDOS.md`, Playwright, assinatura de commits.
+- [ ] **5** — base do Asaas (`PaymentGateway`) + assinatura do Razor (régua, "Meu plano", MRR).
+- [ ] **6** — conta Asaas da barbearia + cobrança do clube + Central do clube (+ tutoriais em vídeo da integração).
+- [ ] **7** — área do cliente (perfil, agendamentos, cancelar plano). **8** — importação da planilha e reativação.
+- ✋ Decisões do dono: t3.small quando religar o servidor; chave para assinar commits; CNPJ, advogado, INPI, domínio.
+
+---
+
+_Última atualização: 2026-11-30 (planos por unidade e preço por barbearia V59–V60, comissão do clube V61, agendar
+melhor, landing com clube e planos; piloto AWS montado e desligado · 1061 testes) · antes: 2026-11-19 (Partes 1, 2 e 5
+do piloto: V46, V48, V49 · 957 testes) · antes: 2026-11-17 (V36: limite de agendamentos por cliente, tags e status de cliente,
 disparo por grupo) · antes: 2026-07-27 (V19→V30: meta mensal, produtos, venda de balcão, comanda, estoque,
 acerto de comissões, vales, motor de benefícios de plano, cupons/fidelidade, comanda ↔ agendamento;
 rodada de revisão por agentes) · 419 testes · Documento vivo._

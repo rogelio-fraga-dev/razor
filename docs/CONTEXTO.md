@@ -3,7 +3,26 @@
 Arquivo para retomar o trabalho de onde parou (também numa sessão nova do Claude Code).
 Plano detalhado: `docs/MVP-PILOTO.md` · Visão de produto e histórico: `docs/ROADMAP.md`.
 
-_Última atualização: 2026-11-30 — piloto pausado; plano de débitos, planos do Razor, área do cliente e cobrança em `docs/PLANO-PRODUTO-E-COBRANCA.md`_
+_Última atualização: 2026-11-30 (fim da noite) — passos 1, 2a e 2b prontos; próximo é o 2c. Plano em `docs/PLANO-PRODUTO-E-COBRANCA.md` §10_
+
+---
+
+## ONDE PARAMOS (fim da sessão de 30/11) — leia primeiro
+
+- **Feito e no GitHub (CI verde):** passo 1 (tabela de preços no console, preço por barbearia, link de oferta — V59/V60),
+  landing com clube e planos (mensal/anual) e responsiva em notebook, termos sem teste grátis para todos, passo 2a
+  (regras de comissão — V61) e passo 2b (agendar melhor). Último commit: `9b1ddee`. **1061 testes passando.**
+- **Próximo: 2c — aceite dos termos no cadastro** (janela com Termos e Privacidade, "Li e aceito" só depois de rolar até o
+  fim, gravar versão/data/IP/navegador; quem já tem conta reaceita quando os termos mudarem). Depois: 3 design → 4 débitos
+  → 5 assinatura do Razor no Asaas → 6 clube no Asaas → 7 área do cliente → 8 importação.
+- **Servidor da AWS: DESLIGADO** (ordem do usuário). Não ligar sem ordem. Nunca tocar no servidor do curso.
+- **Ambiente local:** postgres, backend (subido com `--no-deps`), web e site no Docker. A máquina fica sem memória fácil
+  (commit ~18/19,8 GB): fechar abas/janelas antes de buildar; `tsc` com `node --max-old-space-size=1536`.
+- **Asaas:** conta sandbox criada; chave só no `.env` (`ASAAS_ENV=sandbox`), nunca em arquivo versionado.
+- **Decisões pendentes do usuário:** trocar para t3.small quando religar; chave para assinar commits; CNPJ, advogado dos
+  termos, INPI, domínio. Áudio do Reels será regravado. 5 barbearias e grupo de suporte em aberto.
+- **Regras de sempre:** repositório público — nada de nomes reais de barbearia/dono/barbeiro em arquivo ou commit; nada
+  do prospect no servidor (demo dele só no localhost); fazer só o que o usuário pedir.
 
 ---
 
