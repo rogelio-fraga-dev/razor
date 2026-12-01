@@ -47,6 +47,15 @@ public class PublicBookingController {
         return bookingService.slots(slug, serviceId, professionalId, date);
     }
 
+    /** Proximos horarios livres (ate 6, em mais de um dia) para o servico/barbeiro pedidos. */
+    @GetMapping("/next")
+    public PublicBookingDtos.Next next(
+            @PathVariable String slug,
+            @RequestParam UUID serviceId,
+            @RequestParam(required = false) UUID professionalId) {
+        return bookingService.next(slug, serviceId, professionalId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PublicBookingDtos.Confirmation book(@PathVariable String slug,

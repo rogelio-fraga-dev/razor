@@ -5,12 +5,16 @@
 // wizard de telas) porque o visitante vê de uma vez o que já escolheu e corrige qualquer passo
 // sem "voltar" — e no celular é só rolar.
 //
+// Logo depois do serviço (e do barbeiro), a página já mostra os próximos horários livres em mais
+// de um dia ("hoje 15:00", "amanhã 09:00"): quem só quer o primeiro horário agenda com um toque, sem
+// abrir dia por dia. Quem quer outro dia segue pela faixa de dias logo abaixo.
+//
 // A grade vem do MESMO motor do bot (backend: AgendaAvailabilityService). Esta página não sabe
 // nada de expediente ou ocupação: pede os horários livres e mostra.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, ApiError } from "../api/client";
-import type { BookingConfirmation, BookingOptions, BookingSlots } from "../api/types";
+import type { BookingConfirmation, BookingNext, BookingOptions, BookingSlots } from "../api/types";
 import { money, whatsappHref } from "./parts";
 import { safeHttpUrl } from "./safeUrl";
 import "./site.css";
@@ -33,6 +37,17 @@ const LONG = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit",
 function parseIso(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
+}
+
+/** "hoje", "amanhã" ou "qua 03/12" — rótulo curto de um dia da janela. */
+function dayLabel(iso: string): string {
+  const d = parseIso(iso);
+  const today = new Date();
+  const diff = Math.round((d.getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86400000);
+  if (diff === 0) return "hoje";
+  if (diff === 1) return "amanhã";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${WEEKDAY.format(d).replace(".", "")} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
 }
 
 /** Máscara leve de WhatsApp: (11) 98888-7777. Só visual; o backend normaliza. */
@@ -77,6 +92,7 @@ export function BookingPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<BookingConfirmation | null>(null);
   const [slotsVersion, setSlotsVersion] = useState(0);
+  const [next, setNext] = useState<BookingNext["suggestions"] | null>(null);
 
   const timeRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -114,6 +130,29 @@ export function BookingPage() {
       vivo = false;
     };
   }, [base, serviceId, professionalId, date, slotsVersion]);
+
+  // Próximos horários livres: recarrega a cada troca de serviço ou barbeiro (e após um 409).
+  useEffect(() => {
+    if (!serviceId) return;
+    let vivo = true;
+    setNext(null);
+    const qs = new URLSearchParams({ serviceId });
+    if (professionalId) qs.set("professionalId", professionalId);
+    api
+      .get<BookingNext>(`${base}/next?${qs}`)
+      .then((r) => vivo && setNext(r.suggestions))
+      .catch(() => vivo && setNext([])); // sem sugestão, a faixa de dias continua funcionando
+    return () => {
+      vivo = false;
+    };
+  }, [base, serviceId, professionalId, slotsVersion]);
+
+  const pickSuggestion = (s: { date: string; time: string }) => {
+    setDate(s.date);
+    setTime(s.time);
+    setError(null);
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  };
 
   // Horário escolhido que sumiu da grade nova deixa de valer.
   useEffect(() => {
@@ -274,7 +313,38 @@ export function BookingPage() {
             )}
 
             {service && (
-              <Step n={askProfessional ? 3 : 2} title="Dia" done={!!date}>
+              <Step n={askProfessional ? 3 : 2} title="Quando?" done={!!date}>
+                {next === null && <p className="bk-muted">Buscando os próximos horários livres…</p>}
+                {next && next.length > 0 && (
+                  <div className="bk-next">
+                    <p className="bk-next-title">Próximos horários livres{professional ? ` com ${professional.name}` : ""}</p>
+                    <div className="bk-next-list" role="radiogroup" aria-label="Próximos horários livres">
+                      {next.map((s) => {
+                        const on = date === s.date && time === s.time;
+                        return (
+                          <button
+                            type="button"
+                            key={`${s.date} ${s.time}`}
+                            role="radio"
+                            aria-checked={on}
+                            className={`bk-slot bk-next-slot ${on ? "is-on" : ""}`}
+                            onClick={() => pickSuggestion(s)}
+                          >
+                            <span className="bk-next-day">{dayLabel(s.date)}</span>
+                            <span className="bk-next-time">{s.time}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {next && next.length === 0 && (
+                  <p className="bk-muted">
+                    Sem horário livre nos próximos dias{professional ? ` com ${professional.name}` : ""}.
+                    {professional ? " Tente “Sem preferência” ou escolha um dia abaixo." : " Escolha um dia abaixo."}
+                  </p>
+                )}
+                <p className="bk-next-or">{next && next.length > 0 ? "ou escolha o dia" : "Dia"}</p>
                 <div className="bk-days" role="radiogroup" aria-label="Dia">
                   {days.map(({ iso, d, open }, i) => (
                     <button

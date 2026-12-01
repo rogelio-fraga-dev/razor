@@ -76,6 +76,19 @@ ao backend (mesma origem; sobe sem o backend; sem resposta ficam os valores do H
   Backup `backups/pre-v61-20261130.dump`.
 - **Próximo:** 2b — agendar melhor (site numa tela só com horários sugeridos; painel mais rápido).
 
+**Passo 2b ✅ (30/11, noite): agendar melhor.**
+- Motor: `AgendaAvailabilityService.proximosLivres` (mesma grade do bot e do site): por dia, o primeiro livre de cada
+  período (manhã < 12h, tarde < 18h, noite) e, se sobrar vaga, outros a 1h de distância.
+- Site (`/b/{slug}/agendar`, já era uma tela só): `GET /api/site/{slug}/booking/next?serviceId&professionalId` → até 6
+  sugestões (3 por dia) no passo "Quando?"; um toque marca dia + hora e abre "Seus dados". A faixa de dias continua embaixo.
+- Painel (Novo agendamento): `GET /api/admin/agenda/suggestions?serviceId&professionalId&date` → horários livres do
+  barbeiro no dia como botões (aviso se o horário escolhido não está livre; dia cheio → próximos livres em outros dias);
+  `GET /api/admin/agenda/last-visit?phone=` (204 sem histórico) → "Último: serviço com barbeiro · data" + **Repetir** e o
+  aviso "Já tem horário marcado". Só leitura; gravar continua no `AgendaPanelService.create`.
+- Validado: testes (grade, sugestões, último atendimento, rota pública); E2E local com 8 verificações; prints do site
+  (desktop e celular) e do painel com a demo.
+- **Próximo:** 2c — aceite dos termos no cadastro.
+
 **Respostas do usuário à lista de pendências (30/11):**
 - Chave da OpenAI: pode ficar a mesma do ambiente local.
 - 2FA do console e rota do `inovalayer` no túnel: **já feitos** por ele.

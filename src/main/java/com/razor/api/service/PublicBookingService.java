@@ -153,6 +153,28 @@ public class PublicBookingService {
         return new PublicBookingDtos.Slots(date, livres);
     }
 
+    /** Quantos horarios a pagina sugere de cara, e quantos no maximo de um mesmo dia. */
+    static final int SUGESTOES = 6;
+    static final int SUGESTOES_POR_DIA = 3;
+
+    /**
+     * Os proximos horarios livres dentro da janela, para o visitante agendar com um toque sem
+     * abrir dia por dia. Mesma grade (e mesmas regras) de {@link #slots}.
+     */
+    public PublicBookingDtos.Next next(String slug, UUID serviceId, UUID professionalId) {
+        Loja loja = resolver(slug);
+        UUID id = loja.shop().getId();
+        ServiceOffering service = servico(id, serviceId);
+        validarProfissional(id, professionalId, service);
+        List<PublicBookingDtos.Suggestion> out = comTenant(id, () -> availabilityService.proximosLivres(
+                        AppointmentDates.today(), MAX_DAYS_AHEAD, duracao(service), professionalId,
+                        aptos(id, service), SUGESTOES, SUGESTOES_POR_DIA))
+                .stream()
+                .map(s -> new PublicBookingDtos.Suggestion(s.date(), AppointmentDates.formatTime(s.time())))
+                .toList();
+        return new PublicBookingDtos.Next(out);
+    }
+
     public PublicBookingDtos.Confirmation book(String slug, PublicBookingDtos.Request req) {
         Loja loja = resolver(slug);
         UUID id = loja.shop().getId();

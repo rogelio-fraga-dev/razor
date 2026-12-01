@@ -895,6 +895,11 @@ export interface BookingSlots {
   slots: string[];
 }
 
+/** Próximos horários livres (passo 2b): a página mostra logo depois do serviço. */
+export interface BookingNext {
+  suggestions: { date: string; time: string }[];
+}
+
 export interface BookingConfirmation {
   barbershopName: string;
   serviceName: string;

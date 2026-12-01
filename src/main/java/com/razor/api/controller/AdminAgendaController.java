@@ -5,6 +5,7 @@ import com.razor.api.dto.AgendaRequests;
 import com.razor.api.security.TenantUserPrincipal;
 import com.razor.api.service.AgendaPanelService;
 import com.razor.api.service.AgendaPermissions;
+import com.razor.api.service.AgendaSuggestionService;
 import com.razor.api.util.AppointmentDates;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -30,6 +31,7 @@ public class AdminAgendaController {
 
     private final AgendaPanelService agendaPanelService;
     private final AgendaPermissions agendaPermissions;
+    private final AgendaSuggestionService suggestionService;
 
     /** Grade de [from, to] (padrao: hoje). Ex.: {@code /api/admin/agenda?from=2026-11-16&to=2026-11-22}. */
     @GetMapping
@@ -39,6 +41,26 @@ public class AdminAgendaController {
         LocalDate start = from != null ? from : AppointmentDates.today();
         LocalDate end = to != null ? to : start;
         return agendaPanelService.board(start, end);
+    }
+
+    /**
+     * Horarios livres do barbeiro no dia para o servico, e os proximos livres a partir de hoje —
+     * o "novo agendamento" mostra como botoes. Ex.: {@code ?serviceId=…&professionalId=…&date=2026-12-01}.
+     */
+    @GetMapping("/suggestions")
+    public AgendaSuggestionService.Suggestions suggestions(
+            @RequestParam java.util.UUID serviceId,
+            @RequestParam(required = false) java.util.UUID professionalId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return suggestionService.suggestions(serviceId, professionalId, date);
+    }
+
+    /** Ultimo atendimento do cliente (para "repetir") e o proximo horario ja marcado. 204 se nunca veio. */
+    @GetMapping("/last-visit")
+    public ResponseEntity<AgendaSuggestionService.LastVisit> lastVisit(@RequestParam String phone) {
+        return suggestionService.lastVisit(phone)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/appointments")

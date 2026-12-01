@@ -345,4 +345,36 @@ class AgendaSlotGridTest {
         String combo = availability.getHorariosOcupadosParaIA("Combo Corte + Barba", List.of(ANA));
         assertThat(combo).contains("10:00").contains("10:30").doesNotContain("11:00");
     }
+
+    @Test
+    @DisplayName("próximos livres: o primeiro de cada período (manhã, tarde, noite), pulando o ocupado")
+    void suggestionsOnePerPeriod() {
+        barbeiros(ANA);
+        ocupado(ANA, "09:00", "Corte");
+        var s = availability.proximosLivres(dia, 1, 30, ANA, null, 6, 3);
+        assertThat(s).extracting(AgendaAvailabilityService.Sugestao::time).containsExactly(t("09:30"), t("12:00"), t("18:00"));
+        assertThat(s).allMatch(x -> x.date().equals(dia));
+    }
+
+    @Test
+    @DisplayName("próximos livres: dia só com a manhã livre completa com horários espaçados de 1h")
+    void suggestionsFillSpaced() {
+        var livres = List.of(t("09:00"), t("09:30"), t("10:00"), t("10:30"), t("11:00"));
+        assertThat(AgendaAvailabilityService.escolherDoDia(livres, 3)).containsExactly(t("09:00"), t("10:00"), t("11:00"));
+        assertThat(AgendaAvailabilityService.escolherDoDia(List.of(t("08:00"), t("13:00"), t("13:30"), t("19:00")), 2))
+                .containsExactly(t("08:00"), t("13:00"));
+    }
+
+    @Test
+    @DisplayName("próximos livres: passa para o próximo dia aberto e para no limite")
+    void suggestionsAcrossDays() {
+        barbeiros(ANA);
+        var s = availability.proximosLivres(dia, 10, 30, null, null, 4, 2);
+        assertThat(s).hasSize(4);
+        assertThat(s.get(0)).isEqualTo(new AgendaAvailabilityService.Sugestao(dia, t("09:00")));
+        assertThat(s.get(1)).isEqualTo(new AgendaAvailabilityService.Sugestao(dia, t("12:00")));
+        assertThat(s.get(2).date()).isAfter(dia);
+        assertThat(s.get(2).time()).isEqualTo(t("09:00"));
+        assertThat(WorkingDays.DEFAULT).contains(s.get(2).date().getDayOfWeek());
+    }
 }

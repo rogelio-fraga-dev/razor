@@ -1,5 +1,10 @@
 // Novo agendamento a partir de um horário vazio da grade: barbeiro, data e hora já vêm do clique.
 // O cliente é buscado na base (nome ou telefone) ou cadastrado na hora pelo telefone.
+//
+// Atalhos (passo 2b): escolhido o cliente, aparece o último atendimento dele com "Repetir" (serviço
+// e barbeiro de antes) e o aviso se ele já tem horário marcado; e embaixo da data, os horários
+// livres do barbeiro no dia como botões — se o dia está cheio, os próximos livres em outros dias.
+// Tudo é sugestão: gravar continua no backend, que confere o horário de novo.
 import { useEffect, useState } from "react";
 import { Modal, Switch } from "../Modal";
 import { FormError } from "../FormError";
@@ -7,6 +12,36 @@ import { api, ApiError } from "../../api/client";
 import { useApi } from "../../lib/useApi";
 import { phoneBr } from "../../lib/agenda";
 import type { AgendaPro, Customer, PageMeta, ServiceOffering } from "../../api/types";
+
+interface LastVisit {
+  service: string | null;
+  serviceId: string | null;
+  professionalId: string | null;
+  professionalName: string | null;
+  date: string | null;
+  upcomingDate: string | null;
+  upcomingTime: string | null;
+  upcomingService: string | null;
+}
+
+interface Suggestions {
+  date: string;
+  durationMinutes: number;
+  free: string[];
+  next: { date: string; time: string }[];
+}
+
+/** "2026-12-03" → "qua 03/12" (ou "hoje"/"amanhã"). */
+function shortDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const day = new Date(y, m - 1, d);
+  const now = new Date();
+  const diff = Math.round((day.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+  if (diff === 0) return "hoje";
+  if (diff === 1) return "amanhã";
+  const w = new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(day).replace(".", "");
+  return `${w} ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+}
 
 export interface NewSlot {
   date: string;
@@ -37,7 +72,10 @@ export function NewAppointmentModal({
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [last, setLast] = useState<LastVisit | null>(null);
+  const [sugg, setSugg] = useState<Suggestions | null>(null);
 
+  const activePros = pros.filter((p) => p.active);
   const activeServices = (services.data ?? []).filter((s) => s.active);
 
   useEffect(() => {
@@ -63,6 +101,55 @@ export function NewAppointmentModal({
       clearTimeout(t);
     };
   }, [query]);
+
+  // Último atendimento e próximo horário do telefone (digitado ou escolhido na busca).
+  const phoneDigits = phone.replace(/\D/g, "");
+  useEffect(() => {
+    if (phoneDigits.length < 10) {
+      setLast(null);
+      return;
+    }
+    let alive = true;
+    const t = setTimeout(() => {
+      api
+        .get<LastVisit | undefined>(`/api/admin/agenda/last-visit?phone=${encodeURIComponent(phoneDigits)}`)
+        .then((v) => alive && setLast(v ?? null))
+        .catch(() => alive && setLast(null));
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [phoneDigits]);
+
+  // Horários livres do barbeiro no dia, pela duração do serviço.
+  useEffect(() => {
+    if (!serviceId || !professionalId || !date) {
+      setSugg(null);
+      return;
+    }
+    let alive = true;
+    const qs = new URLSearchParams({ serviceId, professionalId, date });
+    api
+      .get<Suggestions>(`/api/admin/agenda/suggestions?${qs}`)
+      .then((r) => alive && setSugg(r))
+      .catch(() => alive && setSugg(null));
+    return () => {
+      alive = false;
+    };
+  }, [serviceId, professionalId, date]);
+
+  const lastProActive = !!last?.professionalId && activePros.some((p) => p.id === last.professionalId);
+  const canRepeat = !!last?.serviceId && activeServices.some((s) => s.id === last.serviceId);
+  const repeat = () => {
+    if (!last) return;
+    if (last.serviceId) setServiceId(last.serviceId);
+    if (lastProActive && last.professionalId) setProfessionalId(last.professionalId);
+  };
+  const isRepeated = canRepeat && serviceId === last?.serviceId && (!lastProActive || professionalId === last?.professionalId);
+  const hhmm = time.slice(0, 5);
+  const timeIsFree = !sugg || sugg.free.includes(hhmm);
+  const proName = activePros.find((p) => p.id === professionalId)?.name ?? "o barbeiro";
 
   const pick = (c: Customer) => {
     setName(c.name ?? "");
@@ -136,6 +223,33 @@ export function NewAppointmentModal({
           )}
         </div>
 
+        {last && (last.upcomingDate || last.service) && (
+          <div className="ag-last" role="status">
+            {last.upcomingDate && (
+              <p className="ag-last-warn">
+                Já tem horário marcado: <b>{shortDay(last.upcomingDate)} às {last.upcomingTime}</b>
+                {last.upcomingService ? ` (${last.upcomingService})` : ""}.
+              </p>
+            )}
+            {last.service && (
+              <div className="ag-last-row">
+                <span>
+                  Último: <b>{last.service}</b>
+                  {last.professionalName ? ` com ${last.professionalName}` : ""}
+                  {last.date ? ` · ${shortDay(last.date)}` : ""}
+                </span>
+                {canRepeat ? (
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={repeat} disabled={isRepeated}>
+                    {isRepeated ? "✓ Repetido" : "Repetir"}
+                  </button>
+                ) : (
+                  <span className="faint" style={{ fontSize: 12.5 }}>serviço fora do catálogo</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="ag-grid2">
           <div className="field">
             <label>
@@ -177,7 +291,7 @@ export function NewAppointmentModal({
             <label>
               Barbeiro
               <select className="input" value={professionalId} onChange={(e) => setProfessionalId(e.target.value)}>
-                {pros.filter((p) => p.active).map((p) => (
+                {activePros.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
@@ -196,6 +310,61 @@ export function NewAppointmentModal({
             </label>
           </div>
         </div>
+
+        {sugg && (
+          <div className="ag-free">
+            {sugg.free.length > 0 ? (
+              <>
+                <p className="ag-free-title">
+                  Livres com {proName} · {shortDay(sugg.date)} · {sugg.durationMinutes} min
+                </p>
+                <div className="ag-free-list" role="radiogroup" aria-label="Horários livres">
+                  {sugg.free.map((t) => (
+                    <button
+                      type="button"
+                      key={t}
+                      role="radio"
+                      aria-checked={hhmm === t}
+                      className={`chip-btn ${hhmm === t ? "active" : ""}`}
+                      onClick={() => setTime(t)}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                {!timeIsFree && (
+                  <p className="ag-free-warn">
+                    {hhmm} não aparece livre para {proName}. Escolha um horário acima, senão o agendamento pode ser recusado.
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="ag-free-warn">Nenhum horário livre com {proName} em {shortDay(sugg.date)}.</p>
+                {sugg.next.length > 0 && (
+                  <>
+                    <p className="ag-free-title">Próximos livres</p>
+                    <div className="ag-free-list" aria-label="Próximos horários livres">
+                      {sugg.next.map((n) => (
+                        <button
+                          type="button"
+                          key={`${n.date} ${n.time}`}
+                          className="chip-btn"
+                          onClick={() => {
+                            setDate(n.date);
+                            setTime(n.time);
+                          }}
+                        >
+                          {shortDay(n.date)} {n.time}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         <Switch checked={notify} onChange={setNotify} label="Confirmar para o cliente pelo WhatsApp" />
         <FormError>{error}</FormError>

@@ -331,7 +331,7 @@ funciona no sandbox e é recusada na produção). Comissão do clube e agendar m
 | # | Bloco |
 |---|---|
 | 1 | ✅ **30/11** — **Tabela de preços no console** (opção B) + preço combinado por barbearia + link de oferta + planos de verdade no sistema (V59/V60). A landing ainda não mostra preços (seção escondida até o lançamento; o endpoint público `/api/public/pricing` já existe) |
-| 2 | ✅ 2a (30/11): comissão (V61) · ⏳ 2b: agendar melhor — **Comissão do clube** (pote por produtividade ou fixo por atendimento; coberto × extra na comanda; comissão por produto; taxa da maquininha opcional) + **agendar melhor** (site numa tela só com horários sugeridos; painel mais rápido) |
+| 2 | ✅ 2a (30/11): comissão (V61) · ✅ 2b (30/11): agendar melhor (próximos livres no site; livres do barbeiro, repetir último e aviso de horário marcado no painel) — **Comissão do clube** (pote por produtividade ou fixo por atendimento; coberto × extra na comanda; comissão por produto; taxa da maquininha opcional) + **agendar melhor** (site numa tela só com horários sugeridos; painel mais rápido) |
 | 2c | **Aceite dos termos no cadastro** (pedido de 30/11): ao criar conta abre uma janela com os Termos de uso e a Política de privacidade; o botão "Li e aceito" só libera depois de **rolar até o fim**; grava o aceite (versão dos termos, data/hora, IP e navegador) para ter prova (LGPD); quando os termos mudarem, quem já tem conta aceita a versão nova no próximo login. O mesmo vale para os termos do clube na área do cliente (passo 7) |
 | 3 | **Design**: auditoria → console (visão geral, barbearias com ações em massa e níveis de desligamento, Planos) → atalhos do painel |
 | 4 | Débitos: Vite 6+ → painel em partes → Testcontainers → `docs/SEGREDOS.md` → Playwright |

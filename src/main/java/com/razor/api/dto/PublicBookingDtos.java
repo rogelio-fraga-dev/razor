@@ -54,6 +54,14 @@ public final class PublicBookingDtos {
     public record Slots(LocalDate date, List<String> slots) {
     }
 
+    /** Um horario livre sugerido: dia e hora ("HH:mm"). */
+    public record Suggestion(LocalDate date, String time) {
+    }
+
+    /** Os proximos horarios livres, para a pagina mostrar logo depois do servico escolhido. */
+    public record Next(List<Suggestion> suggestions) {
+    }
+
     /**
      * O pedido do visitante.
      *

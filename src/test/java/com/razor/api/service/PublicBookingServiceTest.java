@@ -213,4 +213,26 @@ class PublicBookingServiceTest {
         assertThat(PublicBookingService.normalizarNome("  Zé   d'Ávila ")).isEqualTo("Zé d'Ávila");
         assertThatThrownBy(() -> PublicBookingService.normalizarNome("<script>")).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @DisplayName("próximos livres: mesma grade, com a barbearia do slug, só dia e hora")
+    void nextSuggestions() {
+        LocalDate hoje = AppointmentDates.today();
+        when(availabilityService.proximosLivres(eq(hoje), anyInt(), eq(30), eq(ANA), any(), anyInt(), anyInt()))
+                .thenReturn(List.of(new AgendaAvailabilityService.Sugestao(hoje.plusDays(1), LocalTime.of(9, 0))));
+        PublicBookingDtos.Next n = service.next("figaro", CORTE, ANA);
+        assertThat(n.suggestions()).containsExactly(new PublicBookingDtos.Suggestion(hoje.plusDays(1), "09:00"));
+        verify(availabilityService).proximosLivres(hoje, PublicBookingService.MAX_DAYS_AHEAD, 30, ANA, null,
+                PublicBookingService.SUGESTOES, PublicBookingService.SUGESTOES_POR_DIA);
+        assertThat(TenantContext.isSet()).isFalse();
+    }
+
+    @Test
+    @DisplayName("próximos livres de serviço de outra barbearia é recusado")
+    void nextOtherShopService() {
+        UUID alheio = UUID.randomUUID();
+        when(serviceRepository.findById(alheio)).thenReturn(Optional.of(ServiceOffering.builder()
+                .id(alheio).barbershopId(OUTRA).name("Corte").active(true).build()));
+        assertThatThrownBy(() -> service.next("figaro", alheio, null)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

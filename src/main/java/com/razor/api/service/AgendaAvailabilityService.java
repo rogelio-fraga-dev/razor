@@ -337,6 +337,61 @@ public class AgendaAvailabilityService {
         return livres;
     }
 
+    /** Um horario livre sugerido: o dia e a hora de inicio. */
+    public record Sugestao(LocalDate date, LocalTime time) {
+    }
+
+    /** Distancia minima entre duas sugestoes do mesmo dia (nunca 09:00 e 09:30 lado a lado). */
+    static final int SUGESTAO_ESPACO_MINUTOS = 60;
+
+    /**
+     * Os proximos horarios livres a partir de {@code from}, para a tela mostrar de cara ("hoje 15:00,
+     * amanha 09:00…") sem o visitante ter de abrir dia por dia. Mesma grade de
+     * {@link #horariosLivres(LocalDate, int, UUID, java.util.Collection)}.
+     *
+     * <p>Por dia, no maximo {@code porDia}: primeiro o mais cedo de cada periodo (manha, tarde, noite),
+     * para quem so pode depois do trabalho tambem ver opcao; se sobrar vaga, outros horarios a pelo
+     * menos {@value #SUGESTAO_ESPACO_MINUTOS} min dos ja escolhidos.
+     *
+     * @param dias   quantos dias olhar (hoje incluso); dia fechado nao custa consulta
+     * @param limite quantas sugestoes no total
+     */
+    public List<Sugestao> proximosLivres(LocalDate from, int dias, int durationMinutes, UUID professionalId,
+                                         java.util.Collection<UUID> aptos, int limite, int porDia) {
+        List<Sugestao> out = new ArrayList<>();
+        if (from == null || limite <= 0 || porDia <= 0) return out;
+        for (int i = 0; i < dias && out.size() < limite; i++) {
+            LocalDate dia = from.plusDays(i);
+            for (LocalTime t : escolherDoDia(horariosLivres(dia, durationMinutes, professionalId, aptos), porDia)) {
+                if (out.size() >= limite) break;
+                out.add(new Sugestao(dia, t));
+            }
+        }
+        return out;
+    }
+
+    /** Ate {@code porDia} horarios do dia: o primeiro de cada periodo, depois espacados. Em ordem. */
+    static List<LocalTime> escolherDoDia(List<LocalTime> livres, int porDia) {
+        List<LocalTime> escolhidos = new ArrayList<>();
+        int periodoAnterior = -1;
+        for (LocalTime t : livres) {
+            if (escolhidos.size() >= porDia) break;
+            int periodo = t.getHour() < 12 ? 0 : t.getHour() < 18 ? 1 : 2;
+            if (periodo != periodoAnterior) {
+                escolhidos.add(t);
+                periodoAnterior = periodo;
+            }
+        }
+        for (LocalTime t : livres) {
+            if (escolhidos.size() >= porDia) break;
+            if (escolhidos.stream().allMatch(e -> Math.abs(minutos(e) - minutos(t)) >= SUGESTAO_ESPACO_MINUTOS)) {
+                escolhidos.add(t);
+            }
+        }
+        escolhidos.sort(null);
+        return escolhidos;
+    }
+
     /**
      * Checa UM horario na hora de gravar — bot, painel ou site. Ignora expediente e passado (quem
      * chama ja ofereceu um horario valido; o admin pode encaixar fora do expediente) e olha so o
